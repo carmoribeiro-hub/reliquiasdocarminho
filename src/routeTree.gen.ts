@@ -9,38 +9,207 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as MuseuRouteImport } from './routes/museu'
+import { Route as LojaRouteImport } from './routes/loja'
+import { Route as DoLixoAArteRouteImport } from './routes/do-lixo-a-arte'
+import { Route as CuriosidadesRouteImport } from './routes/curiosidades'
+import { Route as ContatoRouteImport } from './routes/contato'
+import { Route as AcervoRouteImport } from './routes/acervo'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
+import { Route as MuseuSlugRouteImport } from './routes/museu.$slug'
 
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MuseuRoute = MuseuRouteImport.update({
+  id: '/museu',
+  path: '/museu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LojaRoute = LojaRouteImport.update({
+  id: '/loja',
+  path: '/loja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoLixoAArteRoute = DoLixoAArteRouteImport.update({
+  id: '/do-lixo-a-arte',
+  path: '/do-lixo-a-arte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CuriosidadesRoute = CuriosidadesRouteImport.update({
+  id: '/curiosidades',
+  path: '/curiosidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcervoRoute = AcervoRouteImport.update({
+  id: '/acervo',
+  path: '/acervo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProdutoIdRoute = ProdutoIdRouteImport.update({
+  id: '/produto/$id',
+  path: '/produto/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MuseuSlugRoute = MuseuSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => MuseuRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/acervo': typeof AcervoRoute
+  '/contato': typeof ContatoRoute
+  '/curiosidades': typeof CuriosidadesRoute
+  '/do-lixo-a-arte': typeof DoLixoAArteRoute
+  '/loja': typeof LojaRoute
+  '/museu': typeof MuseuRouteWithChildren
+  '/sobre': typeof SobreRoute
+  '/museu/$slug': typeof MuseuSlugRoute
+  '/produto/$id': typeof ProdutoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/acervo': typeof AcervoRoute
+  '/contato': typeof ContatoRoute
+  '/curiosidades': typeof CuriosidadesRoute
+  '/do-lixo-a-arte': typeof DoLixoAArteRoute
+  '/loja': typeof LojaRoute
+  '/museu': typeof MuseuRouteWithChildren
+  '/sobre': typeof SobreRoute
+  '/museu/$slug': typeof MuseuSlugRoute
+  '/produto/$id': typeof ProdutoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/acervo': typeof AcervoRoute
+  '/contato': typeof ContatoRoute
+  '/curiosidades': typeof CuriosidadesRoute
+  '/do-lixo-a-arte': typeof DoLixoAArteRoute
+  '/loja': typeof LojaRoute
+  '/museu': typeof MuseuRouteWithChildren
+  '/sobre': typeof SobreRoute
+  '/museu/$slug': typeof MuseuSlugRoute
+  '/produto/$id': typeof ProdutoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/acervo'
+    | '/contato'
+    | '/curiosidades'
+    | '/do-lixo-a-arte'
+    | '/loja'
+    | '/museu'
+    | '/sobre'
+    | '/museu/$slug'
+    | '/produto/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/acervo'
+    | '/contato'
+    | '/curiosidades'
+    | '/do-lixo-a-arte'
+    | '/loja'
+    | '/museu'
+    | '/sobre'
+    | '/museu/$slug'
+    | '/produto/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/acervo'
+    | '/contato'
+    | '/curiosidades'
+    | '/do-lixo-a-arte'
+    | '/loja'
+    | '/museu'
+    | '/sobre'
+    | '/museu/$slug'
+    | '/produto/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AcervoRoute: typeof AcervoRoute
+  ContatoRoute: typeof ContatoRoute
+  CuriosidadesRoute: typeof CuriosidadesRoute
+  DoLixoAArteRoute: typeof DoLixoAArteRoute
+  LojaRoute: typeof LojaRoute
+  MuseuRoute: typeof MuseuRouteWithChildren
+  SobreRoute: typeof SobreRoute
+  ProdutoIdRoute: typeof ProdutoIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/museu': {
+      id: '/museu'
+      path: '/museu'
+      fullPath: '/museu'
+      preLoaderRoute: typeof MuseuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loja': {
+      id: '/loja'
+      path: '/loja'
+      fullPath: '/loja'
+      preLoaderRoute: typeof LojaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/do-lixo-a-arte': {
+      id: '/do-lixo-a-arte'
+      path: '/do-lixo-a-arte'
+      fullPath: '/do-lixo-a-arte'
+      preLoaderRoute: typeof DoLixoAArteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/curiosidades': {
+      id: '/curiosidades'
+      path: '/curiosidades'
+      fullPath: '/curiosidades'
+      preLoaderRoute: typeof CuriosidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acervo': {
+      id: '/acervo'
+      path: '/acervo'
+      fullPath: '/acervo'
+      preLoaderRoute: typeof AcervoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +217,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/produto/$id': {
+      id: '/produto/$id'
+      path: '/produto/$id'
+      fullPath: '/produto/$id'
+      preLoaderRoute: typeof ProdutoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/museu/$slug': {
+      id: '/museu/$slug'
+      path: '/$slug'
+      fullPath: '/museu/$slug'
+      preLoaderRoute: typeof MuseuSlugRouteImport
+      parentRoute: typeof MuseuRoute
+    }
   }
 }
 
+interface MuseuRouteChildren {
+  MuseuSlugRoute: typeof MuseuSlugRoute
+}
+
+const MuseuRouteChildren: MuseuRouteChildren = {
+  MuseuSlugRoute: MuseuSlugRoute,
+}
+
+const MuseuRouteWithChildren = MuseuRoute._addFileChildren(MuseuRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AcervoRoute: AcervoRoute,
+  ContatoRoute: ContatoRoute,
+  CuriosidadesRoute: CuriosidadesRoute,
+  DoLixoAArteRoute: DoLixoAArteRoute,
+  LojaRoute: LojaRoute,
+  MuseuRoute: MuseuRouteWithChildren,
+  SobreRoute: SobreRoute,
+  ProdutoIdRoute: ProdutoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
