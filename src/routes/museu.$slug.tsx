@@ -38,7 +38,8 @@ export const Route = createFileRoute("/museu/$slug")({
 });
 
 function Categoria() {
-  const { categoria, itens } = Route.useLoaderData();
+  const data = Route.useLoaderData() as { categoria: typeof categorias[number]; itens: Peca[] };
+  const { categoria, itens } = data;
   return (
     <SiteLayout>
       <header className="border-b border-border/60 bg-secondary/40 py-12">
