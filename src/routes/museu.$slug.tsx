@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
-import { categorias, pecas } from "@/lib/catalog";
+import { categorias, pecas, type Peca } from "@/lib/catalog";
 
 export const Route = createFileRoute("/museu/$slug")({
   head: ({ params }) => {
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/museu/$slug")({
   loader: ({ params }) => {
     const categoria = categorias.find((c) => c.slug === params.slug);
     if (!categoria) throw notFound();
-    const itens = pecas.filter((p) => p.categoria === params.slug);
+    const itens: Peca[] = pecas.filter((p) => p.categoria === params.slug);
     return { categoria, itens };
   },
   notFoundComponent: () => (
