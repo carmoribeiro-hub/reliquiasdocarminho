@@ -124,7 +124,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-parchment/15 py-5 text-center text-xs text-parchment/60">
-        © {new Date().getFullYear()} Relíquias do Carminho · Todos os direitos reservados
+        © {new Date().getFullYear()} Relíquias do Carminho · Todos os direitos reservados ·{" "}
+        <Link to="/auth" className="hover:text-gold">Acesso administrativo</Link>
       </div>
     </footer>
   );
