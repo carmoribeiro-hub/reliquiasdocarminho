@@ -1,0 +1,103 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { SiteLayout } from "@/components/SiteLayout";
+
+export const Route = createFileRoute("/auth")({
+  component: AuthPage,
+  head: () => ({ meta: [{ title: "Entrar — Relíquias do Carminho" }] }),
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/admin" });
+    });
+  }, [navigate]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setMsg(null);
+    try {
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin + "/admin" },
+        });
+        if (error) throw error;
+        setMsg("Conta criada. Se a confirmação por e-mail estiver ativa, verifique sua caixa de entrada.");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        navigate({ to: "/admin" });
+      }
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : "Erro ao autenticar.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <SiteLayout>
+      <section className="mx-auto max-w-md px-5 py-20">
+        <h1 className="font-display text-3xl text-coffee">Área restrita</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Acesso administrativo do acervo. {mode === "signin" ? "Entre com sua conta." : "Cadastre o primeiro acesso."}
+        </p>
+
+        <form onSubmit={submit} className="mt-8 space-y-4 rounded-lg border border-border bg-parchment/40 p-6">
+          <div>
+            <label className="text-xs uppercase tracking-wider text-coffee">E-mail</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="text-xs uppercase tracking-wider text-coffee">Senha</label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+          </div>
+          {msg && <p className="text-sm text-coffee/80">{msg}</p>}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-md bg-coffee py-2 text-sm font-medium text-parchment disabled:opacity-60"
+          >
+            {loading ? "Aguarde…" : mode === "signin" ? "Entrar" : "Criar conta"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode((m) => (m === "signin" ? "signup" : "signin"))}
+            className="w-full text-xs text-muted-foreground underline"
+          >
+            {mode === "signin" ? "Não tem conta? Cadastre-se." : "Já tem conta? Entrar."}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          <Link to="/" className="hover:text-coffee">← Voltar ao site</Link>
+        </p>
+      </section>
+    </SiteLayout>
+  );
+}

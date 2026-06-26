@@ -1,0 +1,424 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { SiteLayout } from "@/components/SiteLayout";
+import { categorias as staticCategorias } from "@/lib/catalog";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  component: AdminPage,
+  head: () => ({ meta: [{ title: "Painel Administrativo — Relíquias do Carminho" }] }),
+});
+
+type Produto = {
+  id: string;
+  titulo: string;
+  categoria_slug: string;
+  ano: string | null;
+  fabricante: string | null;
+  estado: string | null;
+  raridade: string | null;
+  preco: number | null;
+  imagem_url: string | null;
+  descricao: string | null;
+  curiosidade: string | null;
+  detalhes: Record<string, unknown>;
+  a_venda: boolean;
+  vendido: boolean;
+  destaque: boolean;
+};
+
+type Categoria = { slug: string; nome: string; descricao: string | null };
+
+const RARIDADES = ["Comum", "Pouco Comum", "Raro", "Muito Raro", "Peça Única"];
+
+const emptyProduto: Omit<Produto, "id"> = {
+  titulo: "",
+  categoria_slug: "",
+  ano: "",
+  fabricante: "",
+  estado: "",
+  raridade: "Comum",
+  preco: null,
+  imagem_url: "",
+  descricao: "",
+  curiosidade: "",
+  detalhes: {},
+  a_venda: true,
+  vendido: false,
+  destaque: false,
+};
+
+function AdminPage() {
+  const navigate = useNavigate();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [userEmail, setUserEmail] = useState<string>("");
+  const [userId, setUserId] = useState<string>("");
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<Produto | (Omit<Produto, "id"> & { id?: string }) | null>(null);
+  const [novaCat, setNovaCat] = useState({ slug: "", nome: "", descricao: "" });
+  const [extraField, setExtraField] = useState({ key: "", value: "" });
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      setUserId(u.user.id);
+      setUserEmail(u.user.email ?? "");
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", u.user.id);
+      setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+      await refresh();
+      setLoading(false);
+    })();
+  }, []);
+
+  async function refresh() {
+    const [{ data: p }, { data: c }] = await Promise.all([
+      supabase.from("produtos").select("*").order("created_at", { ascending: false }),
+      supabase.from("categorias").select("*").order("nome"),
+    ]);
+    setProdutos((p ?? []) as Produto[]);
+    setCategorias((c ?? []) as Categoria[]);
+  }
+
+  const todasCategorias = useMemo(() => {
+    const map = new Map<string, { slug: string; nome: string }>();
+    staticCategorias.forEach((c) => map.set(c.slug, { slug: c.slug, nome: c.nome }));
+    categorias.forEach((c) => map.set(c.slug, { slug: c.slug, nome: c.nome }));
+    return Array.from(map.values()).sort((a, b) => a.nome.localeCompare(b.nome));
+  }, [categorias]);
+
+  async function bootstrapAdmin() {
+    if (!userId) return;
+    const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: "admin" });
+    if (error) {
+      alert("Não foi possível promover (já existe um admin? Use o admin atual para promover novos usuários.): " + error.message);
+      return;
+    }
+    setIsAdmin(true);
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth" });
+  }
+
+  async function salvar() {
+    if (!editing) return;
+    const payload = {
+      titulo: editing.titulo,
+      categoria_slug: editing.categoria_slug,
+      ano: editing.ano || null,
+      fabricante: editing.fabricante || null,
+      estado: editing.estado || null,
+      raridade: editing.raridade || null,
+      preco: editing.preco,
+      imagem_url: editing.imagem_url || null,
+      descricao: editing.descricao || null,
+      curiosidade: editing.curiosidade || null,
+      detalhes: (editing.detalhes ?? {}) as never,
+      a_venda: editing.a_venda,
+      vendido: editing.vendido,
+      destaque: editing.destaque,
+    };
+    const { error } = editing.id
+      ? await supabase.from("produtos").update(payload).eq("id", editing.id)
+      : await supabase.from("produtos").insert(payload);
+    if (error) return alert(error.message);
+    setEditing(null);
+    await refresh();
+  }
+
+  async function remover(id: string) {
+    if (!confirm("Remover esta peça do acervo?")) return;
+    const { error } = await supabase.from("produtos").delete().eq("id", id);
+    if (error) return alert(error.message);
+    await refresh();
+  }
+
+  async function criarCategoria() {
+    if (!novaCat.slug || !novaCat.nome) return;
+    const { error } = await supabase.from("categorias").insert(novaCat);
+    if (error) return alert(error.message);
+    setNovaCat({ slug: "", nome: "", descricao: "" });
+    await refresh();
+  }
+
+  if (loading) {
+    return <SiteLayout><div className="mx-auto max-w-5xl px-5 py-20">Carregando…</div></SiteLayout>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <SiteLayout>
+        <section className="mx-auto max-w-xl px-5 py-20">
+          <h1 className="font-display text-3xl text-coffee">Acesso administrativo</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Sua conta <strong>{userEmail}</strong> ainda não tem permissão de administrador.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Se você é o(a) dono(a) do acervo e nenhum admin foi criado ainda, clique abaixo para se tornar o primeiro administrador. Depois, novos admins só podem ser promovidos por você.
+          </p>
+          <div className="mt-6 flex gap-3">
+            <button onClick={bootstrapAdmin} className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment">
+              Tornar-me administrador
+            </button>
+            <button onClick={signOut} className="rounded-md border border-border px-4 py-2 text-sm">
+              Sair
+            </button>
+          </div>
+        </section>
+      </SiteLayout>
+    );
+  }
+
+  return (
+    <SiteLayout>
+      <section className="mx-auto max-w-6xl px-5 py-12 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Painel</p>
+            <h1 className="font-display text-3xl text-coffee">Gestão do Acervo</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Logado como {userEmail}</p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setEditing({ ...emptyProduto, categoria_slug: todasCategorias[0]?.slug ?? "" })}
+              className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment"
+            >
+              + Nova peça
+            </button>
+            <button onClick={signOut} className="rounded-md border border-border px-3 py-2 text-sm">
+              Sair
+            </button>
+          </div>
+        </div>
+
+        {/* Categorias */}
+        <div className="mt-10 rounded-lg border border-border bg-parchment/40 p-5">
+          <h2 className="font-display text-xl text-coffee">Categorias</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Categorias padrão estão pré-cadastradas. Você pode adicionar novas a qualquer momento.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {todasCategorias.map((c) => (
+              <span key={c.slug} className="rounded-full border border-border bg-background px-3 py-1 text-xs text-coffee">
+                {c.nome}
+              </span>
+            ))}
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_2fr_auto]">
+            <input
+              placeholder="slug (ex: relogios)"
+              value={novaCat.slug}
+              onChange={(e) => setNovaCat({ ...novaCat, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+            <input
+              placeholder="Nome"
+              value={novaCat.nome}
+              onChange={(e) => setNovaCat({ ...novaCat, nome: e.target.value })}
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+            <input
+              placeholder="Descrição (opcional)"
+              value={novaCat.descricao}
+              onChange={(e) => setNovaCat({ ...novaCat, descricao: e.target.value })}
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+            <button onClick={criarCategoria} className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment">
+              Adicionar
+            </button>
+          </div>
+        </div>
+
+        {/* Lista de produtos */}
+        <div className="mt-10">
+          <h2 className="font-display text-xl text-coffee">Peças cadastradas ({produtos.length})</h2>
+          {produtos.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Nenhuma peça cadastrada ainda. Clique em <strong>+ Nova peça</strong> para começar.
+            </p>
+          ) : (
+            <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+              <table className="w-full text-sm">
+                <thead className="bg-secondary/60 text-left text-xs uppercase tracking-wider text-coffee">
+                  <tr>
+                    <th className="px-3 py-2">Título</th>
+                    <th className="px-3 py-2">Categoria</th>
+                    <th className="px-3 py-2">Preço</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {produtos.map((p) => (
+                    <tr key={p.id} className="border-t border-border">
+                      <td className="px-3 py-2">{p.titulo}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{p.categoria_slug}</td>
+                      <td className="px-3 py-2">{p.preco ? `R$ ${Number(p.preco).toFixed(2)}` : "—"}</td>
+                      <td className="px-3 py-2 text-xs">
+                        {p.vendido ? "Vendido" : p.a_venda ? "À venda" : "Acervo"}
+                        {p.destaque ? " · ⭐" : ""}
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        <button onClick={() => setEditing(p)} className="text-xs underline">Editar</button>
+                        <button onClick={() => remover(p.id)} className="ml-3 text-xs text-red-700 underline">Remover</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Modal de edição */}
+        {editing && (
+          <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-10">
+            <div className="w-full max-w-2xl rounded-lg border border-border bg-parchment p-6 shadow-xl">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h3 className="font-display text-2xl text-coffee">
+                  {editing.id ? "Editar peça" : "Nova peça"}
+                </h3>
+                <button onClick={() => setEditing(null)} className="text-sm text-muted-foreground">Fechar ✕</button>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <Field label="Título" className="sm:col-span-2">
+                  <input value={editing.titulo} onChange={(e) => setEditing({ ...editing, titulo: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="Categoria">
+                  <select
+                    value={editing.categoria_slug}
+                    onChange={(e) => setEditing({ ...editing, categoria_slug: e.target.value })}
+                    className={inputCls}
+                  >
+                    {todasCategorias.map((c) => (
+                      <option key={c.slug} value={c.slug}>{c.nome}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Raridade">
+                  <select
+                    value={editing.raridade ?? ""}
+                    onChange={(e) => setEditing({ ...editing, raridade: e.target.value })}
+                    className={inputCls}
+                  >
+                    {RARIDADES.map((r) => <option key={r} value={r}>{r}</option>)}
+                  </select>
+                </Field>
+                <Field label="Ano">
+                  <input value={editing.ano ?? ""} onChange={(e) => setEditing({ ...editing, ano: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="Fabricante">
+                  <input value={editing.fabricante ?? ""} onChange={(e) => setEditing({ ...editing, fabricante: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="Estado de conservação" className="sm:col-span-2">
+                  <input value={editing.estado ?? ""} onChange={(e) => setEditing({ ...editing, estado: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="Preço (R$)">
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={editing.preco ?? ""}
+                    onChange={(e) => setEditing({ ...editing, preco: e.target.value === "" ? null : Number(e.target.value) })}
+                    className={inputCls}
+                  />
+                </Field>
+                <Field label="URL da imagem (provisório)">
+                  <input value={editing.imagem_url ?? ""} onChange={(e) => setEditing({ ...editing, imagem_url: e.target.value })} className={inputCls} placeholder="https://…" />
+                </Field>
+                <Field label="Descrição" className="sm:col-span-2">
+                  <textarea rows={3} value={editing.descricao ?? ""} onChange={(e) => setEditing({ ...editing, descricao: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="Curiosidade histórica" className="sm:col-span-2">
+                  <textarea rows={2} value={editing.curiosidade ?? ""} onChange={(e) => setEditing({ ...editing, curiosidade: e.target.value })} className={inputCls} />
+                </Field>
+
+                {/* Detalhes extras (chaves livres) */}
+                <div className="sm:col-span-2 rounded-md border border-border bg-background/60 p-3">
+                  <p className="text-xs uppercase tracking-wider text-coffee">Detalhes adicionais</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Campos livres (peso, dimensões, procedência, etc.). Adicione quantos quiser.
+                  </p>
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {Object.entries(editing.detalhes ?? {}).map(([k, v]) => (
+                      <li key={k} className="flex items-center justify-between gap-2">
+                        <span><strong>{k}:</strong> {String(v)}</span>
+                        <button
+                          onClick={() => {
+                            const d = { ...editing.detalhes };
+                            delete d[k];
+                            setEditing({ ...editing, detalhes: d });
+                          }}
+                          className="text-xs text-red-700 underline"
+                        >
+                          remover
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
+                    <input placeholder="campo" value={extraField.key} onChange={(e) => setExtraField({ ...extraField, key: e.target.value })} className={inputCls} />
+                    <input placeholder="valor" value={extraField.value} onChange={(e) => setExtraField({ ...extraField, value: e.target.value })} className={inputCls} />
+                    <button
+                      onClick={() => {
+                        if (!extraField.key) return;
+                        setEditing({
+                          ...editing,
+                          detalhes: { ...(editing.detalhes ?? {}), [extraField.key]: extraField.value },
+                        });
+                        setExtraField({ key: "", value: "" });
+                      }}
+                      className="rounded-md bg-coffee px-3 py-2 text-xs text-parchment"
+                    >
+                      Adicionar
+                    </button>
+                  </div>
+                </div>
+
+                <Field label="Flags" className="sm:col-span-2">
+                  <div className="flex flex-wrap gap-4 text-sm">
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={editing.a_venda} onChange={(e) => setEditing({ ...editing, a_venda: e.target.checked })} />
+                      À venda
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={editing.vendido} onChange={(e) => setEditing({ ...editing, vendido: e.target.checked })} />
+                      Vendido
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={editing.destaque} onChange={(e) => setEditing({ ...editing, destaque: e.target.checked })} />
+                      Destaque na home
+                    </label>
+                  </div>
+                </Field>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-2 border-t border-border pt-4">
+                <button onClick={() => setEditing(null)} className="rounded-md border border-border px-4 py-2 text-sm">Cancelar</button>
+                <button onClick={salvar} className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment">Salvar</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+    </SiteLayout>
+  );
+}
+
+const inputCls = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
+
+function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <label className={"block " + (className ?? "")}>
+      <span className="text-xs uppercase tracking-wider text-coffee">{label}</span>
+      <div className="mt-1">{children}</div>
+    </label>
+  );
+}
