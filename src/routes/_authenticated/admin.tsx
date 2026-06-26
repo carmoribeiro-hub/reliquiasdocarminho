@@ -516,14 +516,43 @@ function AdminPage() {
                   <textarea rows={2} value={editing.curiosidade ?? ""} onChange={(e) => setEditing({ ...editing, curiosidade: e.target.value })} className={inputCls} />
                 </Field>
 
+                {/* Campos dinâmicos da categoria */}
+                {camposDaCategoriaAtiva.length > 0 && (
+                  <div className="sm:col-span-2 rounded-md border border-gold/60 bg-gold/5 p-3">
+                    <p className="text-xs uppercase tracking-wider text-coffee">
+                      Campos da categoria
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Atributos específicos definidos para esta categoria.
+                    </p>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      {camposDaCategoriaAtiva.map((c) => (
+                        <DynamicField
+                          key={c.id}
+                          def={c}
+                          value={(editing.detalhes ?? {})[c.chave]}
+                          onChange={(v) =>
+                            setEditing({
+                              ...editing,
+                              detalhes: { ...(editing.detalhes ?? {}), [c.chave]: v },
+                            })
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Detalhes extras (chaves livres) */}
                 <div className="sm:col-span-2 rounded-md border border-border bg-background/60 p-3">
                   <p className="text-xs uppercase tracking-wider text-coffee">Detalhes adicionais</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Campos livres (peso, dimensões, procedência, etc.). Adicione quantos quiser.
+                    Campos avulsos sem definição prévia. Para algo recorrente, prefira cadastrar em <em>Campos por categoria</em>.
                   </p>
                   <ul className="mt-2 space-y-1 text-sm">
-                    {Object.entries(editing.detalhes ?? {}).map(([k, v]) => (
+                    {Object.entries(editing.detalhes ?? {})
+                      .filter(([k]) => !camposDaCategoriaAtiva.some((c) => c.chave === k))
+                      .map(([k, v]) => (
                       <li key={k} className="flex items-center justify-between gap-2">
                         <span><strong>{k}:</strong> {String(v)}</span>
                         <button
