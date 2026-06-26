@@ -29,6 +29,29 @@ type Produto = {
 
 type Categoria = { slug: string; nome: string; descricao: string | null };
 
+type CampoTipo = "text" | "textarea" | "number" | "date" | "url" | "select" | "boolean";
+type CampoDef = {
+  id: string;
+  categoria_slug: string;
+  chave: string;
+  rotulo: string;
+  tipo: CampoTipo;
+  obrigatorio: boolean;
+  opcoes: string[];
+  ordem: number;
+  ajuda: string | null;
+};
+
+const TIPOS_CAMPO: { value: CampoTipo; label: string }[] = [
+  { value: "text", label: "Texto curto" },
+  { value: "textarea", label: "Texto longo" },
+  { value: "number", label: "Número" },
+  { value: "date", label: "Data" },
+  { value: "url", label: "URL/Link" },
+  { value: "select", label: "Seleção (opções)" },
+  { value: "boolean", label: "Sim/Não" },
+];
+
 const RARIDADES = ["Comum", "Pouco Comum", "Raro", "Muito Raro", "Peça Única"];
 
 const emptyProduto: Omit<Produto, "id"> = {
@@ -55,10 +78,15 @@ function AdminPage() {
   const [userId, setUserId] = useState<string>("");
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [campos, setCampos] = useState<CampoDef[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Produto | (Omit<Produto, "id"> & { id?: string }) | null>(null);
   const [novaCat, setNovaCat] = useState({ slug: "", nome: "", descricao: "" });
   const [extraField, setExtraField] = useState({ key: "", value: "" });
+  const [campoCatSel, setCampoCatSel] = useState<string>("");
+  const [novoCampo, setNovoCampo] = useState<{
+    chave: string; rotulo: string; tipo: CampoTipo; obrigatorio: boolean; opcoes: string; ajuda: string;
+  }>({ chave: "", rotulo: "", tipo: "text", obrigatorio: false, opcoes: "", ajuda: "" });
 
   useEffect(() => {
     (async () => {
@@ -77,12 +105,17 @@ function AdminPage() {
   }, []);
 
   async function refresh() {
-    const [{ data: p }, { data: c }] = await Promise.all([
+    const [{ data: p }, { data: c }, { data: f }] = await Promise.all([
       supabase.from("produtos").select("*").order("created_at", { ascending: false }),
       supabase.from("categorias").select("*").order("nome"),
+      supabase.from("categoria_campos").select("*").order("categoria_slug").order("ordem"),
     ]);
     setProdutos((p ?? []) as Produto[]);
     setCategorias((c ?? []) as Categoria[]);
+    setCampos(((f ?? []) as unknown as CampoDef[]).map((x) => ({
+      ...x,
+      opcoes: Array.isArray(x.opcoes) ? (x.opcoes as unknown as string[]) : [],
+    })));
   }
 
   const todasCategorias = useMemo(() => {
@@ -147,6 +180,42 @@ function AdminPage() {
     setNovaCat({ slug: "", nome: "", descricao: "" });
     await refresh();
   }
+
+  async function criarCampo() {
+    if (!campoCatSel || !novoCampo.chave || !novoCampo.rotulo) {
+      return alert("Selecione a categoria e preencha chave e rótulo.");
+    }
+    const opcoes = novoCampo.tipo === "select"
+      ? novoCampo.opcoes.split(",").map((s) => s.trim()).filter(Boolean)
+      : [];
+    const { error } = await supabase.from("categoria_campos").insert({
+      categoria_slug: campoCatSel,
+      chave: novoCampo.chave.toLowerCase().replace(/[^a-z0-9_]/g, "_"),
+      rotulo: novoCampo.rotulo,
+      tipo: novoCampo.tipo,
+      obrigatorio: novoCampo.obrigatorio,
+      opcoes: opcoes as never,
+      ajuda: novoCampo.ajuda || null,
+      ordem: campos.filter((c) => c.categoria_slug === campoCatSel).length,
+    });
+    if (error) return alert(error.message);
+    setNovoCampo({ chave: "", rotulo: "", tipo: "text", obrigatorio: false, opcoes: "", ajuda: "" });
+    await refresh();
+  }
+
+  async function removerCampo(id: string) {
+    if (!confirm("Remover este campo? Os valores já gravados nas peças permanecem em 'Detalhes adicionais'.")) return;
+    const { error } = await supabase.from("categoria_campos").delete().eq("id", id);
+    if (error) return alert(error.message);
+    await refresh();
+  }
+
+  const camposDaCategoriaAtiva = useMemo(() => {
+    if (!editing) return [];
+    return campos
+      .filter((c) => c.categoria_slug === editing.categoria_slug)
+      .sort((a, b) => a.ordem - b.ordem);
+  }, [editing, campos]);
 
   if (loading) {
     return <SiteLayout><div className="mx-auto max-w-5xl px-5 py-20">Carregando…</div></SiteLayout>;
@@ -233,6 +302,102 @@ function AdminPage() {
             <button onClick={criarCategoria} className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment">
               Adicionar
             </button>
+          </div>
+        </div>
+
+        {/* Campos personalizados por categoria */}
+        <div className="mt-10 rounded-lg border border-border bg-parchment/40 p-5">
+          <h2 className="font-display text-xl text-coffee">Campos por categoria</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Defina atributos específicos por categoria (ex.: <em>quilometragem</em> para máquinas, <em>tiragem</em> para vinis).
+            Eles aparecem automaticamente no formulário de peças e são salvos dentro de <code>detalhes</code> — adicionar ou remover campos não quebra nada do que já existe.
+          </p>
+
+          <div className="mt-5 grid gap-4 lg:grid-cols-[260px_1fr]">
+            <div>
+              <label className="text-xs uppercase tracking-wider text-coffee">Categoria</label>
+              <select
+                value={campoCatSel}
+                onChange={(e) => setCampoCatSel(e.target.value)}
+                className={"mt-1 " + inputCls}
+              >
+                <option value="">— selecione —</option>
+                {todasCategorias.map((c) => (
+                  <option key={c.slug} value={c.slug}>{c.nome}</option>
+                ))}
+              </select>
+
+              {campoCatSel && (
+                <ul className="mt-4 space-y-1 text-sm">
+                  {campos.filter((c) => c.categoria_slug === campoCatSel).length === 0 && (
+                    <li className="text-xs text-muted-foreground">Nenhum campo cadastrado ainda.</li>
+                  )}
+                  {campos
+                    .filter((c) => c.categoria_slug === campoCatSel)
+                    .map((c) => (
+                      <li key={c.id} className="flex items-center justify-between gap-2 rounded border border-border bg-background px-2 py-1">
+                        <span className="truncate">
+                          <strong>{c.rotulo}</strong>{" "}
+                          <span className="text-xs text-muted-foreground">({c.chave} · {c.tipo}{c.obrigatorio ? " · obrig." : ""})</span>
+                        </span>
+                        <button onClick={() => removerCampo(c.id)} className="text-xs text-red-700 underline">remover</button>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+
+            <div className={"rounded-md border border-border bg-background p-3 " + (campoCatSel ? "" : "opacity-60 pointer-events-none")}>
+              <p className="text-xs uppercase tracking-wider text-coffee">Novo campo</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                <input
+                  placeholder="Rótulo (ex: Quilometragem)"
+                  value={novoCampo.rotulo}
+                  onChange={(e) => setNovoCampo({ ...novoCampo, rotulo: e.target.value, chave: novoCampo.chave || e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "_") })}
+                  className={inputCls}
+                />
+                <input
+                  placeholder="chave (ex: quilometragem)"
+                  value={novoCampo.chave}
+                  onChange={(e) => setNovoCampo({ ...novoCampo, chave: e.target.value })}
+                  className={inputCls}
+                />
+                <select
+                  value={novoCampo.tipo}
+                  onChange={(e) => setNovoCampo({ ...novoCampo, tipo: e.target.value as CampoTipo })}
+                  className={inputCls}
+                >
+                  {TIPOS_CAMPO.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                </select>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={novoCampo.obrigatorio}
+                    onChange={(e) => setNovoCampo({ ...novoCampo, obrigatorio: e.target.checked })}
+                  />
+                  Obrigatório
+                </label>
+                {novoCampo.tipo === "select" && (
+                  <input
+                    placeholder="Opções separadas por vírgula"
+                    value={novoCampo.opcoes}
+                    onChange={(e) => setNovoCampo({ ...novoCampo, opcoes: e.target.value })}
+                    className={inputCls + " sm:col-span-2"}
+                  />
+                )}
+                <input
+                  placeholder="Texto de ajuda (opcional)"
+                  value={novoCampo.ajuda}
+                  onChange={(e) => setNovoCampo({ ...novoCampo, ajuda: e.target.value })}
+                  className={inputCls + " sm:col-span-2"}
+                />
+              </div>
+              <div className="mt-3 flex justify-end">
+                <button onClick={criarCampo} className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment">
+                  Adicionar campo
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
