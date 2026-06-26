@@ -120,7 +120,7 @@ function AdminPage() {
       imagem_url: editing.imagem_url || null,
       descricao: editing.descricao || null,
       curiosidade: editing.curiosidade || null,
-      detalhes: editing.detalhes ?? {},
+      detalhes: (editing.detalhes ?? {}) as never,
       a_venda: editing.a_venda,
       vendido: editing.vendido,
       destaque: editing.destaque,
