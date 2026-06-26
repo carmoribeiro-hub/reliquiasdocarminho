@@ -142,6 +142,17 @@ function AdminPage() {
 
   async function salvar() {
     if (!editing) return;
+    // valida campos obrigatórios definidos para a categoria
+    const camposCat = campos.filter((c) => c.categoria_slug === editing.categoria_slug);
+    const det = (editing.detalhes ?? {}) as Record<string, unknown>;
+    for (const c of camposCat) {
+      if (c.obrigatorio) {
+        const v = det[c.chave];
+        if (v === undefined || v === null || v === "") {
+          return alert(`O campo "${c.rotulo}" é obrigatório para esta categoria.`);
+        }
+      }
+    }
     const payload = {
       titulo: editing.titulo,
       categoria_slug: editing.categoria_slug,
