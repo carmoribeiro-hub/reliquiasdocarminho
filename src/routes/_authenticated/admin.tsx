@@ -627,3 +627,63 @@ function Field({ label, children, className }: { label: string; children: React.
     </label>
   );
 }
+
+function DynamicField({
+  def,
+  value,
+  onChange,
+}: {
+  def: CampoDef;
+  value: unknown;
+  onChange: (v: unknown) => void;
+}) {
+  const labelEl = (
+    <span className="text-xs uppercase tracking-wider text-coffee">
+      {def.rotulo} {def.obrigatorio && <span className="text-red-700">*</span>}
+    </span>
+  );
+  let input: React.ReactNode;
+  switch (def.tipo) {
+    case "textarea":
+      input = <textarea rows={3} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={inputCls} />;
+      break;
+    case "number":
+      input = (
+        <input type="number" value={(value as number | string) ?? ""}
+          onChange={(e) => onChange(e.target.value === "" ? "" : Number(e.target.value))}
+          className={inputCls} />
+      );
+      break;
+    case "date":
+      input = <input type="date" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={inputCls} />;
+      break;
+    case "url":
+      input = <input type="url" placeholder="https://…" value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={inputCls} />;
+      break;
+    case "select":
+      input = (
+        <select value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={inputCls}>
+          <option value="">— selecione —</option>
+          {def.opcoes.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+      );
+      break;
+    case "boolean":
+      input = (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
+          Sim
+        </label>
+      );
+      break;
+    default:
+      input = <input value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={inputCls} />;
+  }
+  return (
+    <label className={"block " + (def.tipo === "textarea" ? "sm:col-span-2" : "")}>
+      {labelEl}
+      <div className="mt-1">{input}</div>
+      {def.ajuda && <p className="mt-1 text-[11px] text-muted-foreground">{def.ajuda}</p>}
+    </label>
+  );
+}
