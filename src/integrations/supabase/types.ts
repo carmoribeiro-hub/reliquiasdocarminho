@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      categoria_campos: {
+        Row: {
+          ajuda: string | null
+          categoria_slug: string
+          chave: string
+          created_at: string
+          id: string
+          obrigatorio: boolean
+          opcoes: Json
+          ordem: number
+          rotulo: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          ajuda?: string | null
+          categoria_slug: string
+          chave: string
+          created_at?: string
+          id?: string
+          obrigatorio?: boolean
+          opcoes?: Json
+          ordem?: number
+          rotulo: string
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          ajuda?: string | null
+          categoria_slug?: string
+          chave?: string
+          created_at?: string
+          id?: string
+          obrigatorio?: boolean
+          opcoes?: Json
+          ordem?: number
+          rotulo?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           created_at: string
