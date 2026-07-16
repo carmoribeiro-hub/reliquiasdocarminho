@@ -19,6 +19,7 @@ type Produto = {
   raridade: string | null;
   preco: number | null;
   imagem_url: string | null;
+  imagens: string[];
   descricao: string | null;
   curiosidade: string | null;
   detalhes: Record<string, unknown>;
@@ -63,6 +64,7 @@ const emptyProduto: Omit<Produto, "id"> = {
   raridade: "Comum",
   preco: null,
   imagem_url: "",
+  imagens: [],
   descricao: "",
   curiosidade: "",
   detalhes: {},
@@ -87,6 +89,8 @@ function AdminPage() {
   const [novoCampo, setNovoCampo] = useState<{
     chave: string; rotulo: string; tipo: CampoTipo; obrigatorio: boolean; opcoes: string; ajuda: string;
   }>({ chave: "", rotulo: "", tipo: "text", obrigatorio: false, opcoes: "", ajuda: "" });
+  const [uploading, setUploading] = useState(false);
+  const [galeriaUrls, setGaleriaUrls] = useState<Record<string, string>>({});
 
   useEffect(() => {
     (async () => {
@@ -162,6 +166,7 @@ function AdminPage() {
       raridade: editing.raridade || null,
       preco: editing.preco,
       imagem_url: editing.imagem_url || null,
+      imagens: editing.imagens ?? [],
       descricao: editing.descricao || null,
       curiosidade: editing.curiosidade || null,
       detalhes: (editing.detalhes ?? {}) as never,
