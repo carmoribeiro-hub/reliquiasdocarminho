@@ -91,6 +91,7 @@ export type Database = {
           fabricante: string | null
           id: string
           imagem_url: string | null
+          imagens: string[]
           preco: number | null
           raridade: string | null
           titulo: string
@@ -110,6 +111,7 @@ export type Database = {
           fabricante?: string | null
           id?: string
           imagem_url?: string | null
+          imagens?: string[]
           preco?: number | null
           raridade?: string | null
           titulo: string
@@ -129,6 +131,7 @@ export type Database = {
           fabricante?: string | null
           id?: string
           imagem_url?: string | null
+          imagens?: string[]
           preco?: number | null
           raridade?: string | null
           titulo?: string
