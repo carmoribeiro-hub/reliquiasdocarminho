@@ -226,6 +226,65 @@ function AdminPage() {
     await refresh();
   }
 
+  // Upload de múltiplas fotos para a galeria
+  async function uploadImagens(files: FileList | null) {
+    if (!files || !editing) return;
+    setUploading(true);
+    try {
+      const novasPaths: string[] = [];
+      for (const file of Array.from(files)) {
+        const ext = file.name.split(".").pop() ?? "jpg";
+        const path = `${editing.id ?? "novo"}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabase.storage.from("produtos").upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+        });
+        if (error) {
+          alert(`Falha ao enviar ${file.name}: ${error.message}`);
+          continue;
+        }
+        novasPaths.push(path);
+      }
+      if (novasPaths.length > 0) {
+        setEditing({
+          ...editing,
+          imagens: [...(editing.imagens ?? []), ...novasPaths],
+        });
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removerImagem(path: string) {
+    if (!editing) return;
+    if (!confirm("Remover esta foto da galeria?")) return;
+    await supabase.storage.from("produtos").remove([path]);
+    setEditing({
+      ...editing,
+      imagens: (editing.imagens ?? []).filter((p) => p !== path),
+    });
+  }
+
+  // Gera URLs assinadas para exibir a galeria no painel
+  useEffect(() => {
+    if (!editing || !editing.imagens?.length) {
+      setGaleriaUrls({});
+      return;
+    }
+    (async () => {
+      const pendentes = editing.imagens.filter((p) => !galeriaUrls[p]);
+      if (pendentes.length === 0) return;
+      const { data } = await supabase.storage.from("produtos").createSignedUrls(pendentes, 60 * 60 * 24);
+      const novo: Record<string, string> = { ...galeriaUrls };
+      (data ?? []).forEach((s) => {
+        if (s.path && s.signedUrl) novo[s.path] = s.signedUrl;
+      });
+      setGaleriaUrls(novo);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing?.imagens]);
+
   const camposDaCategoriaAtiva = useMemo(() => {
     if (!editing) return [];
     return campos
