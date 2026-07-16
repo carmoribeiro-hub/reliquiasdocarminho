@@ -19,6 +19,7 @@ type Produto = {
   raridade: string | null;
   preco: number | null;
   imagem_url: string | null;
+  imagens: string[];
   descricao: string | null;
   curiosidade: string | null;
   detalhes: Record<string, unknown>;
@@ -63,6 +64,7 @@ const emptyProduto: Omit<Produto, "id"> = {
   raridade: "Comum",
   preco: null,
   imagem_url: "",
+  imagens: [],
   descricao: "",
   curiosidade: "",
   detalhes: {},
@@ -87,6 +89,8 @@ function AdminPage() {
   const [novoCampo, setNovoCampo] = useState<{
     chave: string; rotulo: string; tipo: CampoTipo; obrigatorio: boolean; opcoes: string; ajuda: string;
   }>({ chave: "", rotulo: "", tipo: "text", obrigatorio: false, opcoes: "", ajuda: "" });
+  const [uploading, setUploading] = useState(false);
+  const [galeriaUrls, setGaleriaUrls] = useState<Record<string, string>>({});
 
   useEffect(() => {
     (async () => {
@@ -162,6 +166,7 @@ function AdminPage() {
       raridade: editing.raridade || null,
       preco: editing.preco,
       imagem_url: editing.imagem_url || null,
+      imagens: editing.imagens ?? [],
       descricao: editing.descricao || null,
       curiosidade: editing.curiosidade || null,
       detalhes: (editing.detalhes ?? {}) as never,
@@ -220,6 +225,65 @@ function AdminPage() {
     if (error) return alert(error.message);
     await refresh();
   }
+
+  // Upload de múltiplas fotos para a galeria
+  async function uploadImagens(files: FileList | null) {
+    if (!files || !editing) return;
+    setUploading(true);
+    try {
+      const novasPaths: string[] = [];
+      for (const file of Array.from(files)) {
+        const ext = file.name.split(".").pop() ?? "jpg";
+        const path = `${editing.id ?? "novo"}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabase.storage.from("produtos").upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+        });
+        if (error) {
+          alert(`Falha ao enviar ${file.name}: ${error.message}`);
+          continue;
+        }
+        novasPaths.push(path);
+      }
+      if (novasPaths.length > 0) {
+        setEditing({
+          ...editing,
+          imagens: [...(editing.imagens ?? []), ...novasPaths],
+        });
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removerImagem(path: string) {
+    if (!editing) return;
+    if (!confirm("Remover esta foto da galeria?")) return;
+    await supabase.storage.from("produtos").remove([path]);
+    setEditing({
+      ...editing,
+      imagens: (editing.imagens ?? []).filter((p) => p !== path),
+    });
+  }
+
+  // Gera URLs assinadas para exibir a galeria no painel
+  useEffect(() => {
+    if (!editing || !editing.imagens?.length) {
+      setGaleriaUrls({});
+      return;
+    }
+    (async () => {
+      const pendentes = editing.imagens.filter((p) => !galeriaUrls[p]);
+      if (pendentes.length === 0) return;
+      const { data } = await supabase.storage.from("produtos").createSignedUrls(pendentes, 60 * 60 * 24);
+      const novo: Record<string, string> = { ...galeriaUrls };
+      (data ?? []).forEach((s) => {
+        if (s.path && s.signedUrl) novo[s.path] = s.signedUrl;
+      });
+      setGaleriaUrls(novo);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing?.imagens]);
 
   const camposDaCategoriaAtiva = useMemo(() => {
     if (!editing) return [];
@@ -509,6 +573,55 @@ function AdminPage() {
                 <Field label="URL da imagem (provisório)">
                   <input value={editing.imagem_url ?? ""} onChange={(e) => setEditing({ ...editing, imagem_url: e.target.value })} className={inputCls} placeholder="https://…" />
                 </Field>
+
+                {/* Galeria de fotos (múltiplas) */}
+                <div className="sm:col-span-2 rounded-md border border-gold/60 bg-gold/5 p-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs uppercase tracking-wider text-coffee">
+                      Galeria de fotos {editing.imagens?.length ? `(${editing.imagens.length})` : ""}
+                    </p>
+                    <label className="cursor-pointer rounded-md bg-coffee px-3 py-1.5 text-xs text-parchment">
+                      {uploading ? "Enviando…" : "+ Adicionar fotos"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        disabled={uploading}
+                        onChange={(e) => {
+                          uploadImagens(e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Selecione várias imagens de uma vez. A primeira do campo <em>URL da imagem</em> continua sendo a capa; a galeria aparece na página da peça.
+                  </p>
+                  {editing.imagens?.length ? (
+                    <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {editing.imagens.map((path) => (
+                        <div key={path} className="group relative overflow-hidden rounded border border-border bg-background">
+                          {galeriaUrls[path] ? (
+                            <img src={galeriaUrls[path]} alt="" className="aspect-square w-full object-cover" />
+                          ) : (
+                            <div className="aspect-square w-full animate-pulse bg-muted" />
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => removerImagem(path)}
+                            className="absolute right-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white opacity-0 group-hover:opacity-100"
+                          >
+                            remover
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs italic text-muted-foreground">Nenhuma foto na galeria ainda.</p>
+                  )}
+                </div>
+
                 <Field label="Descrição" className="sm:col-span-2">
                   <textarea rows={3} value={editing.descricao ?? ""} onChange={(e) => setEditing({ ...editing, descricao: e.target.value })} className={inputCls} />
                 </Field>
