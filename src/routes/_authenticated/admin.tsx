@@ -573,6 +573,55 @@ function AdminPage() {
                 <Field label="URL da imagem (provisório)">
                   <input value={editing.imagem_url ?? ""} onChange={(e) => setEditing({ ...editing, imagem_url: e.target.value })} className={inputCls} placeholder="https://…" />
                 </Field>
+
+                {/* Galeria de fotos (múltiplas) */}
+                <div className="sm:col-span-2 rounded-md border border-gold/60 bg-gold/5 p-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs uppercase tracking-wider text-coffee">
+                      Galeria de fotos {editing.imagens?.length ? `(${editing.imagens.length})` : ""}
+                    </p>
+                    <label className="cursor-pointer rounded-md bg-coffee px-3 py-1.5 text-xs text-parchment">
+                      {uploading ? "Enviando…" : "+ Adicionar fotos"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        disabled={uploading}
+                        onChange={(e) => {
+                          uploadImagens(e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Selecione várias imagens de uma vez. A primeira do campo <em>URL da imagem</em> continua sendo a capa; a galeria aparece na página da peça.
+                  </p>
+                  {editing.imagens?.length ? (
+                    <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {editing.imagens.map((path) => (
+                        <div key={path} className="group relative overflow-hidden rounded border border-border bg-background">
+                          {galeriaUrls[path] ? (
+                            <img src={galeriaUrls[path]} alt="" className="aspect-square w-full object-cover" />
+                          ) : (
+                            <div className="aspect-square w-full animate-pulse bg-muted" />
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => removerImagem(path)}
+                            className="absolute right-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white opacity-0 group-hover:opacity-100"
+                          >
+                            remover
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs italic text-muted-foreground">Nenhuma foto na galeria ainda.</p>
+                  )}
+                </div>
+
                 <Field label="Descrição" className="sm:col-span-2">
                   <textarea rows={3} value={editing.descricao ?? ""} onChange={(e) => setEditing({ ...editing, descricao: e.target.value })} className={inputCls} />
                 </Field>
