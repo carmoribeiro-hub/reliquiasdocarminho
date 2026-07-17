@@ -47,6 +47,16 @@ function AuthPage() {
     }
   }
 
+  async function handleForgot() {
+    if (!email) { setMsg("Informe seu e-mail acima para receber o link."); return; }
+    setLoading(true); setMsg(null);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/reset-password",
+    });
+    setLoading(false);
+    setMsg(error ? error.message : "Enviamos um link de redefinição para seu e-mail.");
+  }
+
   return (
     <SiteLayout>
       <section className="mx-auto max-w-md px-5 py-20">
@@ -92,6 +102,15 @@ function AuthPage() {
           >
             {mode === "signin" ? "Não tem conta? Cadastre-se." : "Já tem conta? Entrar."}
           </button>
+          {mode === "signin" && (
+            <button
+              type="button"
+              onClick={handleForgot}
+              className="w-full text-xs text-muted-foreground underline"
+            >
+              Esqueci minha senha
+            </button>
+          )}
         </form>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
