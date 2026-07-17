@@ -82,6 +82,7 @@ function AdminPage() {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [campos, setCampos] = useState<CampoDef[]>([]);
   const [loading, setLoading] = useState(true);
+  const [adminJaExiste, setAdminJaExiste] = useState(false);
   const [editing, setEditing] = useState<Produto | (Omit<Produto, "id"> & { id?: string }) | null>(null);
   const [novaCat, setNovaCat] = useState({ slug: "", nome: "", descricao: "" });
   const [extraField, setExtraField] = useState({ key: "", value: "" });
@@ -103,6 +104,8 @@ function AdminPage() {
         .select("role")
         .eq("user_id", u.user.id);
       setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+      const { data: existe } = await supabase.rpc("admin_exists");
+      setAdminJaExiste(!!existe);
       await refresh();
       setLoading(false);
     })();
@@ -131,9 +134,13 @@ function AdminPage() {
 
   async function bootstrapAdmin() {
     if (!userId) return;
+    if (adminJaExiste) {
+      alert("Já existe um administrador. Peça ao admin atual para promover sua conta.");
+      return;
+    }
     const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: "admin" });
     if (error) {
-      alert("Não foi possível promover (já existe um admin? Use o admin atual para promover novos usuários.): " + error.message);
+      alert("Não foi possível promover: " + error.message);
       return;
     }
     setIsAdmin(true);
