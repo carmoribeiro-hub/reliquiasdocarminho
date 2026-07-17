@@ -312,12 +312,16 @@ function AdminPage() {
             Sua conta <strong>{userEmail}</strong> ainda não tem permissão de administrador.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Se você é o(a) dono(a) do acervo e nenhum admin foi criado ainda, clique abaixo para se tornar o primeiro administrador. Depois, novos admins só podem ser promovidos por você.
+            {adminJaExiste
+              ? "Um administrador já foi cadastrado. Se essa conta deveria ter acesso, peça ao admin atual para promovê-la, ou entre com a conta administradora principal."
+              : "Se você é o(a) dono(a) do acervo e nenhum admin foi criado ainda, clique abaixo para se tornar o primeiro administrador."}
           </p>
           <div className="mt-6 flex gap-3">
-            <button onClick={bootstrapAdmin} className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment">
-              Tornar-me administrador
-            </button>
+            {!adminJaExiste && (
+              <button onClick={bootstrapAdmin} className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment">
+                Tornar-me administrador
+              </button>
+            )}
             <button onClick={signOut} className="rounded-md border border-border px-4 py-2 text-sm">
               Sair
             </button>
