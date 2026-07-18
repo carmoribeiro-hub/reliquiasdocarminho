@@ -1,33 +1,17 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
-import { pecas } from "@/lib/catalog";
-import { Instagram, Mail, MessageCircle, ArrowLeft } from "lucide-react";
+import { buscarProduto, resolveGaleria } from "@/lib/produtos";
+import { Instagram, MessageCircle, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/produto/$id")({
-  head: ({ params }) => {
-    const p = pecas.find((x) => x.id === params.id);
-    return {
-      meta: [
-        { title: `${p?.titulo ?? "Peça"} — Relíquias do Carminho` },
-        { name: "description", content: p?.descricao ?? "Peça do acervo." },
-        { property: "og:image", content: p?.imagem ?? "" },
-      ],
-    };
-  },
-  loader: ({ params }) => {
-    const peca = pecas.find((p) => p.id === params.id);
-    if (!peca) throw notFound();
-    return { peca };
-  },
-  notFoundComponent: () => (
-    <SiteLayout>
-      <div className="mx-auto max-w-2xl px-5 py-24 text-center">
-        <h1 className="font-display text-4xl text-coffee">Peça não encontrada</h1>
-        <Link to="/loja" className="mt-6 inline-block text-sm text-gold underline">Voltar à Loja</Link>
-      </div>
-    </SiteLayout>
-  ),
+  head: ({ params }) => ({
+    meta: [
+      { title: `Peça — Relíquias do Carminho` },
+      { name: "description", content: "Peça do acervo do Relíquias do Carminho." },
+    ],
+  }),
   errorComponent: ({ error }) => (
     <SiteLayout>
       <div className="mx-auto max-w-2xl px-5 py-24 text-center">
@@ -36,12 +20,62 @@ export const Route = createFileRoute("/produto/$id")({
       </div>
     </SiteLayout>
   ),
+  notFoundComponent: () => (
+    <SiteLayout>
+      <div className="mx-auto max-w-2xl px-5 py-24 text-center">
+        <h1 className="font-display text-4xl text-coffee">Peça não encontrada</h1>
+        <Link to="/loja" className="mt-6 inline-block text-sm text-gold underline">Voltar à Loja</Link>
+      </div>
+    </SiteLayout>
+  ),
   component: Produto,
 });
 
 function Produto() {
-  const { peca } = Route.useLoaderData();
+  const { id } = Route.useParams();
   const [open, setOpen] = useState(false);
+  const [ativo, setAtivo] = useState(0);
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["produto", id],
+    queryFn: async () => {
+      const peca = await buscarProduto(id);
+      if (!peca) return null;
+      const galeria = await resolveGaleria(peca);
+      return { peca, galeria };
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <SiteLayout>
+        <div className="mx-auto max-w-2xl px-5 py-24 text-center text-sm text-muted-foreground">Carregando…</div>
+      </SiteLayout>
+    );
+  }
+  if (error) {
+    return (
+      <SiteLayout>
+        <div className="mx-auto max-w-2xl px-5 py-24 text-center">
+          <h1 className="font-display text-3xl text-coffee">Algo deu errado</h1>
+          <p className="mt-3 text-sm text-muted-foreground">{(error as Error).message}</p>
+        </div>
+      </SiteLayout>
+    );
+  }
+  if (!data) {
+    return (
+      <SiteLayout>
+        <div className="mx-auto max-w-2xl px-5 py-24 text-center">
+          <h1 className="font-display text-4xl text-coffee">Peça não encontrada</h1>
+          <Link to="/loja" className="mt-6 inline-block text-sm text-gold underline">Voltar à Loja</Link>
+        </div>
+      </SiteLayout>
+    );
+  }
+  const { peca, galeria } = data;
+  const capa = galeria[ativo] ?? galeria[0];
+  const detalhes = peca.detalhes ?? {};
   return (
     <SiteLayout>
       <div className="mx-auto max-w-6xl px-5 py-10 lg:px-8">
@@ -50,40 +84,74 @@ function Produto() {
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <div className="overflow-hidden rounded-lg border border-border bg-muted">
-            <img src={peca.imagem} alt={peca.titulo} className="h-full w-full object-cover" />
+          <div>
+            <div className="overflow-hidden rounded-lg border border-border bg-muted aspect-[4/3]">
+              {capa ? (
+                <img src={capa} alt={peca.titulo} className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">Sem imagem</div>
+              )}
+            </div>
+            {galeria.length > 1 && (
+              <div className="mt-3 grid grid-cols-5 gap-2">
+                {galeria.map((src, i) => (
+                  <button
+                    key={src}
+                    type="button"
+                    onClick={() => setAtivo(i)}
+                    className={`overflow-hidden rounded-md border ${i === ativo ? "border-gold" : "border-border"}`}
+                  >
+                    <img src={src} alt={`${peca.titulo} — foto ${i + 1}`} className="aspect-square h-full w-full object-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
             <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-              <span>{peca.ano}</span>
-              <span className="rounded-full border border-gold/60 px-2 py-0.5 text-gold">{peca.raridade}</span>
+              {peca.ano && <span>{peca.ano}</span>}
+              {peca.raridade && <span className="rounded-full border border-gold/60 px-2 py-0.5 text-gold">{peca.raridade}</span>}
             </div>
             <h1 className="mt-3 font-display text-4xl text-coffee md:text-5xl">{peca.titulo}</h1>
             {peca.fabricante && <p className="mt-2 text-sm text-muted-foreground">{peca.fabricante}</p>}
 
-            {peca.preco !== undefined && (
+            {peca.preco !== null && (
               <p className="mt-6 font-display text-3xl text-coffee">
-                R$ {peca.preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                R$ {Number(peca.preco).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
               </p>
             )}
 
-            <p className="mt-6 text-sm leading-relaxed text-foreground/85">{peca.descricao}</p>
+            {peca.descricao && (
+              <p className="mt-6 text-sm leading-relaxed text-foreground/85">{peca.descricao}</p>
+            )}
 
-            <div className="mt-6 rounded-lg border border-gold/40 bg-secondary/50 p-4">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-gold">Curiosidade</p>
-              <p className="mt-2 text-sm italic text-foreground/85">{peca.curiosidade}</p>
-            </div>
+            {peca.curiosidade && (
+              <div className="mt-6 rounded-lg border border-gold/40 bg-secondary/50 p-4">
+                <p className="text-[10px] uppercase tracking-[0.25em] text-gold">Curiosidade</p>
+                <p className="mt-2 text-sm italic text-foreground/85">{peca.curiosidade}</p>
+              </div>
+            )}
 
             <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <dt className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Estado</dt>
-                <dd className="mt-1 text-foreground">{peca.estado}</dd>
-              </div>
+              {peca.estado && (
+                <div>
+                  <dt className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Estado</dt>
+                  <dd className="mt-1 text-foreground">{peca.estado}</dd>
+                </div>
+              )}
               <div>
                 <dt className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Disponibilidade</dt>
                 <dd className="mt-1 text-foreground">{peca.vendido ? "Vendido" : "Disponível"}</dd>
               </div>
+              {Object.entries(detalhes)
+                .filter(([, v]) => v !== null && v !== "" && v !== undefined)
+                .map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{k}</dt>
+                    <dd className="mt-1 text-foreground">{String(v)}</dd>
+                  </div>
+                ))}
             </dl>
 
             <button
