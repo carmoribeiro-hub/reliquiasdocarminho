@@ -1,0 +1,1 @@
+CREATE POLICY "leitura publica produtos storage" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'produtos');
