@@ -20,6 +20,7 @@ type Produto = {
   preco: number | null;
   imagem_url: string | null;
   imagens: string[];
+  video_url: string | null;
   descricao: string | null;
   curiosidade: string | null;
   detalhes: Record<string, unknown>;
@@ -65,6 +66,7 @@ const emptyProduto: Omit<Produto, "id"> = {
   preco: null,
   imagem_url: "",
   imagens: [],
+  video_url: "",
   descricao: "",
   curiosidade: "",
   detalhes: {},
@@ -174,6 +176,7 @@ function AdminPage() {
       preco: editing.preco,
       imagem_url: editing.imagem_url || null,
       imagens: editing.imagens ?? [],
+      video_url: editing.video_url || null,
       descricao: editing.descricao || null,
       curiosidade: editing.curiosidade || null,
       detalhes: (editing.detalhes ?? {}) as never,
