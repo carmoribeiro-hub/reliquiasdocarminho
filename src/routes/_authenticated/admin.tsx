@@ -587,6 +587,14 @@ function AdminPage() {
                 <Field label="URL da imagem (provisório)">
                   <input value={editing.imagem_url ?? ""} onChange={(e) => setEditing({ ...editing, imagem_url: e.target.value })} className={inputCls} placeholder="https://…" />
                 </Field>
+                <Field label="Vídeo (YouTube, Vimeo ou link .mp4)" className="sm:col-span-2">
+                  <input
+                    value={editing.video_url ?? ""}
+                    onChange={(e) => setEditing({ ...editing, video_url: e.target.value })}
+                    className={inputCls}
+                    placeholder="https://youtu.be/…  ou  https://…/video.mp4"
+                  />
+                </Field>
 
                 {/* Galeria de fotos (múltiplas) */}
                 <div className="sm:col-span-2 rounded-md border border-gold/60 bg-gold/5 p-3">
