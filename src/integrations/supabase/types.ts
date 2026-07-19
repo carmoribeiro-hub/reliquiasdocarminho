@@ -97,6 +97,7 @@ export type Database = {
           titulo: string
           updated_at: string
           vendido: boolean
+          video_url: string | null
         }
         Insert: {
           a_venda?: boolean
@@ -117,6 +118,7 @@ export type Database = {
           titulo: string
           updated_at?: string
           vendido?: boolean
+          video_url?: string | null
         }
         Update: {
           a_venda?: boolean
@@ -137,6 +139,7 @@ export type Database = {
           titulo?: string
           updated_at?: string
           vendido?: boolean
+          video_url?: string | null
         }
         Relationships: []
       }
