@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
-import { buscarProduto, resolveGaleria } from "@/lib/produtos";
+import { buscarProduto, resolveGaleria, resolveVideoEmbed } from "@/lib/produtos";
 import { Instagram, MessageCircle, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/produto/$id")({
@@ -76,6 +76,7 @@ function Produto() {
   const { peca, galeria } = data;
   const capa = galeria[ativo] ?? galeria[0];
   const detalhes = peca.detalhes ?? {};
+  const video = resolveVideoEmbed(peca.video_url);
   return (
     <SiteLayout>
       <div className="mx-auto max-w-6xl px-5 py-10 lg:px-8">
@@ -104,6 +105,24 @@ function Produto() {
                     <img src={src} alt={`${peca.titulo} — foto ${i + 1}`} className="aspect-square h-full w-full object-cover" loading="lazy" />
                   </button>
                 ))}
+              </div>
+            )}
+            {video && (
+              <div className="mt-5">
+                <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-gold">Vídeo</p>
+                <div className="overflow-hidden rounded-lg border border-border bg-black aspect-video">
+                  {video.tipo === "iframe" ? (
+                    <iframe
+                      src={video.src}
+                      title={`${peca.titulo} — vídeo`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="h-full w-full"
+                    />
+                  ) : (
+                    <video src={video.src} controls className="h-full w-full" />
+                  )}
+                </div>
               </div>
             )}
           </div>

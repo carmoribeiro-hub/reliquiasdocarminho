@@ -11,6 +11,7 @@ export type ProdutoDB = {
   preco: number | null;
   imagem_url: string | null;
   imagens: string[];
+  video_url: string | null;
   descricao: string | null;
   curiosidade: string | null;
   a_venda: boolean;
@@ -94,4 +95,51 @@ export async function buscarProduto(id: string): Promise<ProdutoDB | null> {
     .maybeSingle();
   if (error) throw error;
   return (data as ProdutoDB | null) ?? null;
+}
+
+export async function listarTodosProdutos(): Promise<ProdutoDB[]> {
+  const { data, error } = await supabase
+    .from("produtos")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as ProdutoDB[];
+}
+
+export async function listarPorCategoria(slug: string): Promise<ProdutoDB[]> {
+  const { data, error } = await supabase
+    .from("produtos")
+    .select("*")
+    .eq("categoria_slug", slug)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as ProdutoDB[];
+}
+
+export type CategoriaDB = { slug: string; nome: string; descricao: string | null };
+
+export async function listarCategorias(): Promise<CategoriaDB[]> {
+  const { data, error } = await supabase
+    .from("categorias")
+    .select("slug, nome, descricao")
+    .order("nome");
+  if (error) throw error;
+  return (data ?? []) as CategoriaDB[];
+}
+
+/** Converte um link de YouTube/Vimeo/mp4 num src <iframe|video> ou null. */
+export function resolveVideoEmbed(url: string | null | undefined): { tipo: "iframe" | "video"; src: string } | null {
+  if (!url) return null;
+  const v = url.trim();
+  if (!v) return null;
+  // YouTube
+  const yt = v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/);
+  if (yt) return { tipo: "iframe", src: `https://www.youtube.com/embed/${yt[1]}` };
+  // Vimeo
+  const vm = v.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) return { tipo: "iframe", src: `https://player.vimeo.com/video/${vm[1]}` };
+  // Arquivo direto
+  if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(v)) return { tipo: "video", src: v };
+  // fallback iframe genérico
+  return { tipo: "iframe", src: v };
 }
