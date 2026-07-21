@@ -4,6 +4,7 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { listarPorCategoria, resolveCapas, type ProdutoDB } from "@/lib/produtos";
+import { ProdutosFiltro } from "@/components/ProdutosFiltro";
 
 export const Route = createFileRoute("/museu/$slug")({
   head: ({ params }) => {
@@ -72,43 +73,12 @@ function Categoria() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {itens.map((p) => (
-              <Link
-                to="/produto/$id"
-                params={{ id: p.id }}
-                key={p.id}
-                className="group overflow-hidden rounded-lg border border-border bg-card shadow-sm transition hover:border-gold"
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-muted">
-                  {capas[p.id] ? (
-                    <img src={capas[p.id]} alt={p.titulo} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">Sem imagem</div>
-                  )}
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                    <span>{p.ano ?? ""}</span>
-                    {p.raridade && <span className="rounded-full border border-gold/60 px-2 py-0.5 text-gold">{p.raridade}</span>}
-                  </div>
-                  <h2 className="mt-3 font-display text-xl text-coffee">{p.titulo}</h2>
-                  {p.fabricante && <p className="mt-1 text-xs text-muted-foreground">{p.fabricante}</p>}
-                  {p.descricao && <p className="mt-3 text-sm leading-relaxed text-foreground/85 line-clamp-3">{p.descricao}</p>}
-                  {p.curiosidade && (
-                    <p className="mt-3 border-l-2 border-gold/60 pl-3 text-xs italic text-muted-foreground line-clamp-2">
-                      {p.curiosidade}
-                    </p>
-                  )}
-                  {p.estado && (
-                    <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                      Estado: <span className="text-foreground">{p.estado}</span>
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
+          <ProdutosFiltro
+            produtos={itens}
+            capas={capas}
+            categorias={[{ slug: categoria.slug, nome: categoria.nome, descricao: categoria.descricao }]}
+            categoriaFixa={categoria.slug}
+          />
         )}
       </div>
     </SiteLayout>
