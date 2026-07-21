@@ -20,6 +20,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AcervoRouteImport } from './routes/acervo'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MuseuIndexRouteImport } from './routes/museu.index'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as MuseuSlugRouteImport } from './routes/museu.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -78,6 +79,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MuseuIndexRoute = MuseuIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MuseuRoute,
+} as any)
 const ProdutoIdRoute = ProdutoIdRouteImport.update({
   id: '/produto/$id',
   path: '/produto/$id',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/museu/$slug': typeof MuseuSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/museu/': typeof MuseuIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -117,12 +124,12 @@ export interface FileRoutesByTo {
   '/curiosidades': typeof CuriosidadesRoute
   '/do-lixo-a-arte': typeof DoLixoAArteRoute
   '/loja': typeof LojaRoute
-  '/museu': typeof MuseuRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/sobre': typeof SobreRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/museu/$slug': typeof MuseuSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/museu': typeof MuseuIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -140,6 +147,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/museu/$slug': typeof MuseuSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/museu/': typeof MuseuIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -157,6 +165,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/museu/$slug'
     | '/produto/$id'
+    | '/museu/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,12 +175,12 @@ export interface FileRouteTypes {
     | '/curiosidades'
     | '/do-lixo-a-arte'
     | '/loja'
-    | '/museu'
     | '/reset-password'
     | '/sobre'
     | '/admin'
     | '/museu/$slug'
     | '/produto/$id'
+    | '/museu'
   id:
     | '__root__'
     | '/'
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/museu/$slug'
     | '/produto/$id'
+    | '/museu/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -284,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/museu/': {
+      id: '/museu/'
+      path: '/'
+      fullPath: '/museu/'
+      preLoaderRoute: typeof MuseuIndexRouteImport
+      parentRoute: typeof MuseuRoute
+    }
     '/produto/$id': {
       id: '/produto/$id'
       path: '/produto/$id'
@@ -321,10 +338,12 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface MuseuRouteChildren {
   MuseuSlugRoute: typeof MuseuSlugRoute
+  MuseuIndexRoute: typeof MuseuIndexRoute
 }
 
 const MuseuRouteChildren: MuseuRouteChildren = {
   MuseuSlugRoute: MuseuSlugRoute,
+  MuseuIndexRoute: MuseuIndexRoute,
 }
 
 const MuseuRouteWithChildren = MuseuRoute._addFileChildren(MuseuRouteChildren)
