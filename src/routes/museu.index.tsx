@@ -4,7 +4,7 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
 import { listarCategorias, listarTodosProdutos } from "@/lib/produtos";
 
-export const Route = createFileRoute("/museu")({
+export const Route = createFileRoute("/museu/")({
   head: () => ({
     meta: [
       { title: "Museu Digital — Relíquias do Carminho" },
