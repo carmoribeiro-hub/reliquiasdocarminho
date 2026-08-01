@@ -12,6 +12,8 @@ export type ProdutoDB = {
   imagem_url: string | null;
   imagens: string[];
   video_url: string | null;
+  link_mercado_livre: string | null;
+  link_shopee: string | null;
   descricao: string | null;
   curiosidade: string | null;
   a_venda: boolean;
