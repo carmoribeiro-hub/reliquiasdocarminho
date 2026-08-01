@@ -199,6 +199,7 @@ function AdminPage() {
   }
 
   async function remover(id: string) {
+    // eslint-disable-next-line no-restricted-globals
     if (!confirm("Remover esta peça do acervo?")) return;
     const { error } = await supabase.from("produtos").delete().eq("id", id);
     if (error) return alert(error.message);
