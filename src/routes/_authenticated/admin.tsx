@@ -205,6 +205,29 @@ function AdminPage() {
     await refresh();
   }
 
+  function exportarCSV() {
+    const cols = [
+      "id","titulo","categoria_slug","ano","fabricante","estado","raridade","preco",
+      "imagem_url","imagens","video_url","link_mercado_livre","link_shopee",
+      "descricao","curiosidade","a_venda","vendido","destaque","detalhes",
+    ];
+    const esc = (v: unknown) => {
+      if (v === null || v === undefined) return "";
+      const s = Array.isArray(v) ? v.join(" | ") : typeof v === "object" ? JSON.stringify(v) : String(v);
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const linhas = [cols.join(",")].concat(
+      produtos.map((p) => cols.map((c) => esc((p as unknown as Record<string, unknown>)[c])).join(",")),
+    );
+    const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `reliquias-do-carminho-acervo-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function criarCategoria() {
     if (!novaCat.slug || !novaCat.nome) return;
     const { error } = await supabase.from("categorias").insert(novaCat);
@@ -355,6 +378,9 @@ function AdminPage() {
               className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment"
             >
               + Nova peça
+            </button>
+            <button onClick={exportarCSV} className="rounded-md border border-gold/60 px-3 py-2 text-sm text-coffee">
+              Exportar CSV
             </button>
             <button onClick={signOut} className="rounded-md border border-border px-3 py-2 text-sm">
               Sair
