@@ -21,6 +21,8 @@ type Produto = {
   imagem_url: string | null;
   imagens: string[];
   video_url: string | null;
+  link_mercado_livre: string | null;
+  link_shopee: string | null;
   descricao: string | null;
   curiosidade: string | null;
   detalhes: Record<string, unknown>;
@@ -67,6 +69,8 @@ const emptyProduto: Omit<Produto, "id"> = {
   imagem_url: "",
   imagens: [],
   video_url: "",
+  link_mercado_livre: "",
+  link_shopee: "",
   descricao: "",
   curiosidade: "",
   detalhes: {},
@@ -177,6 +181,8 @@ function AdminPage() {
       imagem_url: editing.imagem_url || null,
       imagens: editing.imagens ?? [],
       video_url: editing.video_url || null,
+      link_mercado_livre: editing.link_mercado_livre || null,
+      link_shopee: editing.link_shopee || null,
       descricao: editing.descricao || null,
       curiosidade: editing.curiosidade || null,
       detalhes: (editing.detalhes ?? {}) as never,
@@ -593,6 +599,22 @@ function AdminPage() {
                     onChange={(e) => setEditing({ ...editing, video_url: e.target.value })}
                     className={inputCls}
                     placeholder="https://youtu.be/…  ou  https://…/video.mp4"
+                  />
+                </Field>
+                <Field label="Link no Mercado Livre">
+                  <input
+                    value={editing.link_mercado_livre ?? ""}
+                    onChange={(e) => setEditing({ ...editing, link_mercado_livre: e.target.value })}
+                    className={inputCls}
+                    placeholder="https://produto.mercadolivre.com.br/…"
+                  />
+                </Field>
+                <Field label="Link na Shopee">
+                  <input
+                    value={editing.link_shopee ?? ""}
+                    onChange={(e) => setEditing({ ...editing, link_shopee: e.target.value })}
+                    className={inputCls}
+                    placeholder="https://shopee.com.br/…"
                   />
                 </Field>
 
