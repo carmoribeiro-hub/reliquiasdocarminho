@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
 import { buscarProduto, resolveGaleria, resolveVideoEmbed } from "@/lib/produtos";
-import { Instagram, MessageCircle, ArrowLeft } from "lucide-react";
+import { Instagram, MessageCircle, ArrowLeft, ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/produto/$id")({
   head: ({ params }) => ({
