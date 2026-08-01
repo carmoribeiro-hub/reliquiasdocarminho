@@ -179,6 +179,33 @@ function Produto() {
             >
               Quero Comprar
             </button>
+            {(peca.link_mercado_livre || peca.link_shopee) && (
+              <div className="mt-4">
+                <p className="text-[10px] uppercase tracking-[0.3em] text-gold">Também à venda em</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {peca.link_mercado_livre && (
+                    <a
+                      href={peca.link_mercado_livre}
+                      target="_blank"
+                      rel="noreferrer nofollow"
+                      className="inline-flex items-center gap-2 rounded-full border border-gold/60 px-4 py-2 text-xs text-coffee hover:bg-gold/10"
+                    >
+                      Mercado Livre <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                  {peca.link_shopee && (
+                    <a
+                      href={peca.link_shopee}
+                      target="_blank"
+                      rel="noreferrer nofollow"
+                      className="inline-flex items-center gap-2 rounded-full border border-gold/60 px-4 py-2 text-xs text-coffee hover:bg-gold/10"
+                    >
+                      Shopee <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
             <p className="mt-3 text-xs text-muted-foreground">
               Frete pelos Correios (PAC / SEDEX / Mini Envios) calculado após o contato. Envio para todo o Brasil.
             </p>
