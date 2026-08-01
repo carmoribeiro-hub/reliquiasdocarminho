@@ -21,6 +21,8 @@ type Produto = {
   imagem_url: string | null;
   imagens: string[];
   video_url: string | null;
+  link_mercado_livre: string | null;
+  link_shopee: string | null;
   descricao: string | null;
   curiosidade: string | null;
   detalhes: Record<string, unknown>;
@@ -67,6 +69,8 @@ const emptyProduto: Omit<Produto, "id"> = {
   imagem_url: "",
   imagens: [],
   video_url: "",
+  link_mercado_livre: "",
+  link_shopee: "",
   descricao: "",
   curiosidade: "",
   detalhes: {},
@@ -177,6 +181,8 @@ function AdminPage() {
       imagem_url: editing.imagem_url || null,
       imagens: editing.imagens ?? [],
       video_url: editing.video_url || null,
+      link_mercado_livre: editing.link_mercado_livre || null,
+      link_shopee: editing.link_shopee || null,
       descricao: editing.descricao || null,
       curiosidade: editing.curiosidade || null,
       detalhes: (editing.detalhes ?? {}) as never,
@@ -197,6 +203,29 @@ function AdminPage() {
     const { error } = await supabase.from("produtos").delete().eq("id", id);
     if (error) return alert(error.message);
     await refresh();
+  }
+
+  function exportarCSV() {
+    const cols = [
+      "id","titulo","categoria_slug","ano","fabricante","estado","raridade","preco",
+      "imagem_url","imagens","video_url","link_mercado_livre","link_shopee",
+      "descricao","curiosidade","a_venda","vendido","destaque","detalhes",
+    ];
+    const esc = (v: unknown) => {
+      if (v === null || v === undefined) return "";
+      const s = Array.isArray(v) ? v.join(" | ") : typeof v === "object" ? JSON.stringify(v) : String(v);
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const linhas = [cols.join(",")].concat(
+      produtos.map((p) => cols.map((c) => esc((p as unknown as Record<string, unknown>)[c])).join(",")),
+    );
+    const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `reliquias-do-carminho-acervo-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async function criarCategoria() {
@@ -349,6 +378,9 @@ function AdminPage() {
               className="rounded-md bg-coffee px-4 py-2 text-sm text-parchment"
             >
               + Nova peça
+            </button>
+            <button onClick={exportarCSV} className="rounded-md border border-gold/60 px-3 py-2 text-sm text-coffee">
+              Exportar CSV
             </button>
             <button onClick={signOut} className="rounded-md border border-border px-3 py-2 text-sm">
               Sair
@@ -593,6 +625,22 @@ function AdminPage() {
                     onChange={(e) => setEditing({ ...editing, video_url: e.target.value })}
                     className={inputCls}
                     placeholder="https://youtu.be/…  ou  https://…/video.mp4"
+                  />
+                </Field>
+                <Field label="Link no Mercado Livre">
+                  <input
+                    value={editing.link_mercado_livre ?? ""}
+                    onChange={(e) => setEditing({ ...editing, link_mercado_livre: e.target.value })}
+                    className={inputCls}
+                    placeholder="https://produto.mercadolivre.com.br/…"
+                  />
+                </Field>
+                <Field label="Link na Shopee">
+                  <input
+                    value={editing.link_shopee ?? ""}
+                    onChange={(e) => setEditing({ ...editing, link_shopee: e.target.value })}
+                    className={inputCls}
+                    placeholder="https://shopee.com.br/…"
                   />
                 </Field>
 

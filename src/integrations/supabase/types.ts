@@ -92,6 +92,8 @@ export type Database = {
           id: string
           imagem_url: string | null
           imagens: string[]
+          link_mercado_livre: string | null
+          link_shopee: string | null
           preco: number | null
           raridade: string | null
           titulo: string
@@ -113,6 +115,8 @@ export type Database = {
           id?: string
           imagem_url?: string | null
           imagens?: string[]
+          link_mercado_livre?: string | null
+          link_shopee?: string | null
           preco?: number | null
           raridade?: string | null
           titulo: string
@@ -134,6 +138,8 @@ export type Database = {
           id?: string
           imagem_url?: string | null
           imagens?: string[]
+          link_mercado_livre?: string | null
+          link_shopee?: string | null
           preco?: number | null
           raridade?: string | null
           titulo?: string
