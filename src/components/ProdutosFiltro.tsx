@@ -180,12 +180,12 @@ export function ProdutosFiltro({ produtos, capas, categorias, mostrarPreco = fal
                 params={{ id: p.id }}
                 className="group overflow-hidden rounded-lg border border-border bg-card shadow-sm transition hover:border-gold hover:shadow-md"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-muted">
+                <div className="aspect-[4/3] overflow-hidden bg-muted p-2">
                   {capas[p.id] ? (
                     <img
                       src={capas[p.id]}
                       alt={p.titulo}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
                     />
                   ) : (
