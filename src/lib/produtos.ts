@@ -11,6 +11,7 @@ export type ProdutoDB = {
   preco: number | null;
   imagem_url: string | null;
   imagens: string[];
+  imagens_antes: string[];
   video_url: string | null;
   link_mercado_livre: string | null;
   link_shopee: string | null;
@@ -50,6 +51,19 @@ export async function resolveGaleria(p: Pick<ProdutoDB, "imagem_url" | "imagens"
     else if (signed[item]) galeria.push(signed[item]);
   }
   return Array.from(new Set(galeria));
+}
+
+/** Resolve uma lista arbitrária de caminhos/URLs para URLs exibíveis. */
+export async function resolveImagens(itens: string[] | null | undefined): Promise<string[]> {
+  const lista = (itens ?? []).filter(Boolean);
+  const paths = lista.filter((x) => !isHttpUrl(x));
+  const signed = await signPaths(paths);
+  const out: string[] = [];
+  for (const item of lista) {
+    if (isHttpUrl(item)) out.push(item);
+    else if (signed[item]) out.push(signed[item]);
+  }
+  return Array.from(new Set(out));
 }
 
 /** Resolve apenas a capa (para listagem). */
