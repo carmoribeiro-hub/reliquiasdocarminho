@@ -63,9 +63,9 @@ function DoLixoArte() {
             <article key={p.id} className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
               <div className="grid grid-cols-2 gap-2">
                 <figure>
-                  <div className="flex aspect-square items-center justify-center overflow-hidden rounded-md border border-border bg-secondary/40">
+                  <div className="flex aspect-square items-center justify-center overflow-hidden rounded-md border border-border bg-secondary/40 p-2">
                     {antes[0] ? (
-                      <img src={antes[0]} alt={`${p.titulo} — antes da transformação`} className="h-full w-full object-cover grayscale" loading="lazy" />
+                      <img src={antes[0]} alt={`${p.titulo} — antes da transformação`} className="h-full w-full object-contain grayscale" loading="lazy" />
                     ) : (
                       <span className="px-2 text-center text-[10px] uppercase tracking-widest text-muted-foreground">sem foto</span>
                     )}
@@ -74,15 +74,15 @@ function DoLixoArte() {
                   {antes.length > 1 && (
                     <div className="mt-2 grid grid-cols-3 gap-1">
                       {antes.slice(1, 4).map((src) => (
-                        <img key={src} src={src} alt="" loading="lazy" className="aspect-square w-full rounded border border-border object-cover grayscale" />
+                        <img key={src} src={src} alt="" loading="lazy" className="aspect-square w-full rounded border border-border object-contain grayscale" />
                       ))}
                     </div>
                   )}
                 </figure>
                 <figure>
-                  <div className="flex aspect-square items-center justify-center overflow-hidden rounded-md border border-gold/60 bg-secondary/40">
+                  <div className="flex aspect-square items-center justify-center overflow-hidden rounded-md border border-gold/60 bg-secondary/40 p-2">
                     {depois[0] ? (
-                      <img src={depois[0]} alt={`${p.titulo} — depois da transformação`} className="h-full w-full object-cover" loading="lazy" />
+                      <img src={depois[0]} alt={`${p.titulo} — depois da transformação`} className="h-full w-full object-contain" loading="lazy" />
                     ) : (
                       <span className="px-2 text-center text-[10px] uppercase tracking-widest text-muted-foreground">sem foto</span>
                     )}
@@ -91,7 +91,7 @@ function DoLixoArte() {
                   {depois.length > 1 && (
                     <div className="mt-2 grid grid-cols-3 gap-1">
                       {depois.slice(1, 4).map((src) => (
-                        <img key={src} src={src} alt="" loading="lazy" className="aspect-square w-full rounded border border-gold/40 object-cover" />
+                        <img key={src} src={src} alt="" loading="lazy" className="aspect-square w-full rounded border border-gold/40 bg-secondary/40 object-contain p-1" />
                       ))}
                     </div>
                   )}
