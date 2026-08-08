@@ -86,9 +86,9 @@ function Produto() {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <div className="overflow-hidden rounded-lg border border-border bg-muted aspect-[4/3]">
+            <div className="overflow-hidden rounded-lg border border-border bg-muted aspect-[4/3] p-3">
               {capa ? (
-                <img src={capa} alt={peca.titulo} className="h-full w-full object-cover" />
+                <img src={capa} alt={peca.titulo} className="h-full w-full object-contain" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">Sem imagem</div>
               )}
@@ -102,7 +102,7 @@ function Produto() {
                     onClick={() => setAtivo(i)}
                     className={`overflow-hidden rounded-md border ${i === ativo ? "border-gold" : "border-border"}`}
                   >
-                    <img src={src} alt={`${peca.titulo} — foto ${i + 1}`} className="aspect-square h-full w-full object-cover" loading="lazy" />
+                    <img src={src} alt={`${peca.titulo} — foto ${i + 1}`} className="aspect-square h-full w-full bg-muted object-contain p-1" loading="lazy" />
                   </button>
                 ))}
               </div>
