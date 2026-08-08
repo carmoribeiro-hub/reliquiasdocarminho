@@ -1,0 +1,1 @@
+ALTER TABLE public.produtos ADD COLUMN IF NOT EXISTS imagens_antes text[] NOT NULL DEFAULT '{}'::text[];
