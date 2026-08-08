@@ -648,11 +648,61 @@ function AdminPage() {
                   />
                 </Field>
 
+                {/* Fotos do ANTES (arte sustentável) */}
+                {editing.categoria_slug === "do-lixo-a-arte" && (
+                  <div className="sm:col-span-2 rounded-md border border-border bg-secondary/30 p-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs uppercase tracking-wider text-coffee">
+                        Fotos do ANTES {editing.imagens_antes?.length ? `(${editing.imagens_antes.length})` : ""}
+                      </p>
+                      <label className="cursor-pointer rounded-md bg-coffee px-3 py-1.5 text-xs text-parchment">
+                        {uploading ? "Enviando…" : "+ Adicionar fotos do antes"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          disabled={uploading}
+                          onChange={(e) => {
+                            uploadImagens(e.target.files, "imagens_antes");
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Estado original da peça, antes da restauração/transformação. Aparece no lado <em>Antes</em> da página “Do Lixo à Arte”.
+                    </p>
+                    {editing.imagens_antes?.length ? (
+                      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                        {editing.imagens_antes.map((path) => (
+                          <div key={path} className="group relative overflow-hidden rounded border border-border bg-background">
+                            {galeriaUrls[path] ? (
+                              <img src={galeriaUrls[path]} alt="" className="aspect-square w-full object-cover" />
+                            ) : (
+                              <div className="aspect-square w-full animate-pulse bg-muted" />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => removerImagem(path, "imagens_antes")}
+                              className="absolute right-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white opacity-0 group-hover:opacity-100"
+                            >
+                              remover
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-xs italic text-muted-foreground">Nenhuma foto do “antes” ainda.</p>
+                    )}
+                  </div>
+                )}
+
                 {/* Galeria de fotos (múltiplas) */}
                 <div className="sm:col-span-2 rounded-md border border-gold/60 bg-gold/5 p-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs uppercase tracking-wider text-coffee">
-                      Galeria de fotos {editing.imagens?.length ? `(${editing.imagens.length})` : ""}
+                      {editing.categoria_slug === "do-lixo-a-arte" ? "Fotos do DEPOIS (peça pronta)" : "Galeria de fotos"} {editing.imagens?.length ? `(${editing.imagens.length})` : ""}
                     </p>
                     <label className="cursor-pointer rounded-md bg-coffee px-3 py-1.5 text-xs text-parchment">
                       {uploading ? "Enviando…" : "+ Adicionar fotos"}
