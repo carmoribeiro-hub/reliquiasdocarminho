@@ -20,6 +20,7 @@ type Produto = {
   preco: number | null;
   imagem_url: string | null;
   imagens: string[];
+  imagens_antes: string[];
   video_url: string | null;
   link_mercado_livre: string | null;
   link_shopee: string | null;
@@ -68,6 +69,7 @@ const emptyProduto: Omit<Produto, "id"> = {
   preco: null,
   imagem_url: "",
   imagens: [],
+  imagens_antes: [],
   video_url: "",
   link_mercado_livre: "",
   link_shopee: "",
@@ -180,6 +182,7 @@ function AdminPage() {
       preco: editing.preco,
       imagem_url: editing.imagem_url || null,
       imagens: editing.imagens ?? [],
+      imagens_antes: editing.imagens_antes ?? [],
       video_url: editing.video_url || null,
       link_mercado_livre: editing.link_mercado_livre || null,
       link_shopee: editing.link_shopee || null,
@@ -265,15 +268,15 @@ function AdminPage() {
     await refresh();
   }
 
-  // Upload de múltiplas fotos para a galeria
-  async function uploadImagens(files: FileList | null) {
+  // Upload de múltiplas fotos para a galeria (ou para o "antes")
+  async function uploadImagens(files: FileList | null, campo: "imagens" | "imagens_antes" = "imagens") {
     if (!files || !editing) return;
     setUploading(true);
     try {
       const novasPaths: string[] = [];
       for (const file of Array.from(files)) {
         const ext = file.name.split(".").pop() ?? "jpg";
-        const path = `${editing.id ?? "novo"}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const path = `${editing.id ?? "novo"}/${campo === "imagens_antes" ? "antes-" : ""}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const { error } = await supabase.storage.from("produtos").upload(path, file, {
           cacheControl: "3600",
           upsert: false,
@@ -287,7 +290,7 @@ function AdminPage() {
       if (novasPaths.length > 0) {
         setEditing({
           ...editing,
-          imagens: [...(editing.imagens ?? []), ...novasPaths],
+          [campo]: [...((editing[campo] as string[]) ?? []), ...novasPaths],
         });
       }
     } finally {
@@ -295,24 +298,25 @@ function AdminPage() {
     }
   }
 
-  async function removerImagem(path: string) {
+  async function removerImagem(path: string, campo: "imagens" | "imagens_antes" = "imagens") {
     if (!editing) return;
-    if (!confirm("Remover esta foto da galeria?")) return;
+    if (!confirm("Remover esta foto?")) return;
     await supabase.storage.from("produtos").remove([path]);
     setEditing({
       ...editing,
-      imagens: (editing.imagens ?? []).filter((p) => p !== path),
+      [campo]: (((editing[campo] as string[]) ?? []).filter((p) => p !== path)),
     });
   }
 
   // Gera URLs assinadas para exibir a galeria no painel
   useEffect(() => {
-    if (!editing || !editing.imagens?.length) {
+    const todas = [...(editing?.imagens ?? []), ...(editing?.imagens_antes ?? [])];
+    if (!editing || todas.length === 0) {
       setGaleriaUrls({});
       return;
     }
     (async () => {
-      const pendentes = editing.imagens.filter((p) => !galeriaUrls[p]);
+      const pendentes = todas.filter((p) => !galeriaUrls[p]);
       if (pendentes.length === 0) return;
       const { data } = await supabase.storage.from("produtos").createSignedUrls(pendentes, 60 * 60 * 24);
       const novo: Record<string, string> = { ...galeriaUrls };
@@ -322,7 +326,7 @@ function AdminPage() {
       setGaleriaUrls(novo);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editing?.imagens]);
+  }, [editing?.imagens, editing?.imagens_antes]);
 
   const camposDaCategoriaAtiva = useMemo(() => {
     if (!editing) return [];
