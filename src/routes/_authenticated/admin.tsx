@@ -529,6 +529,7 @@ function AdminPage() {
 
         {/* Lista de produtos */}
         <div className="mt-10">
+          {/* placeholder */}
           <h2 className="font-display text-xl text-coffee">Peças cadastradas ({produtos.length})</h2>
           {produtos.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">
