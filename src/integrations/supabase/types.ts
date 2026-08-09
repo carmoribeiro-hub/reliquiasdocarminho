@@ -77,6 +77,72 @@ export type Database = {
         }
         Relationships: []
       }
+      curiosidades: {
+        Row: {
+          ativo: boolean
+          autor: string | null
+          categoria: string | null
+          conteudo: string | null
+          created_at: string
+          creditos: string | null
+          destaque: boolean
+          epoca: string | null
+          fonte_nome: string | null
+          fonte_url: string | null
+          id: string
+          imagem_url: string | null
+          imagens: string[]
+          ordem: number
+          resumo: string | null
+          slug: string
+          titulo: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          autor?: string | null
+          categoria?: string | null
+          conteudo?: string | null
+          created_at?: string
+          creditos?: string | null
+          destaque?: boolean
+          epoca?: string | null
+          fonte_nome?: string | null
+          fonte_url?: string | null
+          id?: string
+          imagem_url?: string | null
+          imagens?: string[]
+          ordem?: number
+          resumo?: string | null
+          slug: string
+          titulo: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          autor?: string | null
+          categoria?: string | null
+          conteudo?: string | null
+          created_at?: string
+          creditos?: string | null
+          destaque?: boolean
+          epoca?: string | null
+          fonte_nome?: string | null
+          fonte_url?: string | null
+          id?: string
+          imagem_url?: string | null
+          imagens?: string[]
+          ordem?: number
+          resumo?: string | null
+          slug?: string
+          titulo?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       produtos: {
         Row: {
           a_venda: boolean
