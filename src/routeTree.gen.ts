@@ -21,8 +21,10 @@ import { Route as AcervoRouteImport } from './routes/acervo'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MuseuIndexRouteImport } from './routes/museu.index'
+import { Route as CuriosidadesIndexRouteImport } from './routes/curiosidades.index'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as MuseuSlugRouteImport } from './routes/museu.$slug'
+import { Route as CuriosidadesSlugRouteImport } from './routes/curiosidades.$slug'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
 const SobreRoute = SobreRouteImport.update({
@@ -84,6 +86,11 @@ const MuseuIndexRoute = MuseuIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MuseuRoute,
 } as any)
+const CuriosidadesIndexRoute = CuriosidadesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CuriosidadesRoute,
+} as any)
 const ProdutoIdRoute = ProdutoIdRouteImport.update({
   id: '/produto/$id',
   path: '/produto/$id',
@@ -93,6 +100,11 @@ const MuseuSlugRoute = MuseuSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => MuseuRoute,
+} as any)
+const CuriosidadesSlugRoute = CuriosidadesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => CuriosidadesRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
@@ -105,15 +117,17 @@ export interface FileRoutesByFullPath {
   '/acervo': typeof AcervoRoute
   '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
-  '/curiosidades': typeof CuriosidadesRoute
+  '/curiosidades': typeof CuriosidadesRouteWithChildren
   '/do-lixo-a-arte': typeof DoLixoAArteRoute
   '/loja': typeof LojaRoute
   '/museu': typeof MuseuRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/sobre': typeof SobreRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/curiosidades/$slug': typeof CuriosidadesSlugRoute
   '/museu/$slug': typeof MuseuSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/curiosidades/': typeof CuriosidadesIndexRoute
   '/museu/': typeof MuseuIndexRoute
 }
 export interface FileRoutesByTo {
@@ -121,14 +135,15 @@ export interface FileRoutesByTo {
   '/acervo': typeof AcervoRoute
   '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
-  '/curiosidades': typeof CuriosidadesRoute
   '/do-lixo-a-arte': typeof DoLixoAArteRoute
   '/loja': typeof LojaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sobre': typeof SobreRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/curiosidades/$slug': typeof CuriosidadesSlugRoute
   '/museu/$slug': typeof MuseuSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/curiosidades': typeof CuriosidadesIndexRoute
   '/museu': typeof MuseuIndexRoute
 }
 export interface FileRoutesById {
@@ -138,15 +153,17 @@ export interface FileRoutesById {
   '/acervo': typeof AcervoRoute
   '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
-  '/curiosidades': typeof CuriosidadesRoute
+  '/curiosidades': typeof CuriosidadesRouteWithChildren
   '/do-lixo-a-arte': typeof DoLixoAArteRoute
   '/loja': typeof LojaRoute
   '/museu': typeof MuseuRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/sobre': typeof SobreRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/curiosidades/$slug': typeof CuriosidadesSlugRoute
   '/museu/$slug': typeof MuseuSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/curiosidades/': typeof CuriosidadesIndexRoute
   '/museu/': typeof MuseuIndexRoute
 }
 export interface FileRouteTypes {
@@ -163,8 +180,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sobre'
     | '/admin'
+    | '/curiosidades/$slug'
     | '/museu/$slug'
     | '/produto/$id'
+    | '/curiosidades/'
     | '/museu/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -172,14 +191,15 @@ export interface FileRouteTypes {
     | '/acervo'
     | '/auth'
     | '/contato'
-    | '/curiosidades'
     | '/do-lixo-a-arte'
     | '/loja'
     | '/reset-password'
     | '/sobre'
     | '/admin'
+    | '/curiosidades/$slug'
     | '/museu/$slug'
     | '/produto/$id'
+    | '/curiosidades'
     | '/museu'
   id:
     | '__root__'
@@ -195,8 +215,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sobre'
     | '/_authenticated/admin'
+    | '/curiosidades/$slug'
     | '/museu/$slug'
     | '/produto/$id'
+    | '/curiosidades/'
     | '/museu/'
   fileRoutesById: FileRoutesById
 }
@@ -206,7 +228,7 @@ export interface RootRouteChildren {
   AcervoRoute: typeof AcervoRoute
   AuthRoute: typeof AuthRoute
   ContatoRoute: typeof ContatoRoute
-  CuriosidadesRoute: typeof CuriosidadesRoute
+  CuriosidadesRoute: typeof CuriosidadesRouteWithChildren
   DoLixoAArteRoute: typeof DoLixoAArteRoute
   LojaRoute: typeof LojaRoute
   MuseuRoute: typeof MuseuRouteWithChildren
@@ -301,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MuseuIndexRouteImport
       parentRoute: typeof MuseuRoute
     }
+    '/curiosidades/': {
+      id: '/curiosidades/'
+      path: '/'
+      fullPath: '/curiosidades/'
+      preLoaderRoute: typeof CuriosidadesIndexRouteImport
+      parentRoute: typeof CuriosidadesRoute
+    }
     '/produto/$id': {
       id: '/produto/$id'
       path: '/produto/$id'
@@ -314,6 +343,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/museu/$slug'
       preLoaderRoute: typeof MuseuSlugRouteImport
       parentRoute: typeof MuseuRoute
+    }
+    '/curiosidades/$slug': {
+      id: '/curiosidades/$slug'
+      path: '/$slug'
+      fullPath: '/curiosidades/$slug'
+      preLoaderRoute: typeof CuriosidadesSlugRouteImport
+      parentRoute: typeof CuriosidadesRoute
     }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
@@ -336,6 +372,20 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface CuriosidadesRouteChildren {
+  CuriosidadesSlugRoute: typeof CuriosidadesSlugRoute
+  CuriosidadesIndexRoute: typeof CuriosidadesIndexRoute
+}
+
+const CuriosidadesRouteChildren: CuriosidadesRouteChildren = {
+  CuriosidadesSlugRoute: CuriosidadesSlugRoute,
+  CuriosidadesIndexRoute: CuriosidadesIndexRoute,
+}
+
+const CuriosidadesRouteWithChildren = CuriosidadesRoute._addFileChildren(
+  CuriosidadesRouteChildren,
+)
+
 interface MuseuRouteChildren {
   MuseuSlugRoute: typeof MuseuSlugRoute
   MuseuIndexRoute: typeof MuseuIndexRoute
@@ -354,7 +404,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcervoRoute: AcervoRoute,
   AuthRoute: AuthRoute,
   ContatoRoute: ContatoRoute,
-  CuriosidadesRoute: CuriosidadesRoute,
+  CuriosidadesRoute: CuriosidadesRouteWithChildren,
   DoLixoAArteRoute: DoLixoAArteRoute,
   LojaRoute: LojaRoute,
   MuseuRoute: MuseuRouteWithChildren,

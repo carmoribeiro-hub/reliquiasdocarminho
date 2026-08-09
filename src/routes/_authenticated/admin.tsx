@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
+import { AdminCuriosidades } from "@/components/AdminCuriosidades";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
@@ -525,6 +526,9 @@ function AdminPage() {
             </div>
           </div>
         </div>
+
+        {/* Curiosidades / Blog */}
+        <AdminCuriosidades />
 
         {/* Lista de produtos */}
         <div className="mt-10">
