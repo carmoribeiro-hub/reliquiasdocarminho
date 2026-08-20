@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
-import { listarCategorias, listarTodosProdutos } from "@/lib/produtos";
+import { listarCategorias, listarTodosProdutos, resolveImagens } from "@/lib/produtos";
 
 export const Route = createFileRoute("/museu/")({
   head: () => ({
@@ -23,11 +23,40 @@ function MuseuIndex() {
       for (const p of produtos) contagem[p.categoria_slug] = (contagem[p.categoria_slug] ?? 0) + 1;
       const map = new Map<string, { slug: string; nome: string; descricao: string | null; imagem?: string }>();
       staticCategorias.forEach((c) => map.set(c.slug, { slug: c.slug, nome: c.nome, descricao: c.descricao, imagem: c.imagem }));
+
+      // capa definida no painel (upload/URL) tem prioridade; senão usa a arte padrão;
+      // senão, cai na primeira foto de uma peça da categoria.
+      const brutos: string[] = [];
+      const capaBruta: Record<string, string> = {};
+      cats.forEach((c) => {
+        if (c.imagem_url) capaBruta[c.slug] = c.imagem_url;
+      });
+      for (const p of produtos) {
+        if (capaBruta[p.categoria_slug]) continue;
+        if (map.get(p.categoria_slug)?.imagem) continue;
+        const foto = p.imagem_url || (p.imagens ?? []).find(Boolean);
+        if (foto) capaBruta[p.categoria_slug] = foto;
+      }
+      Object.values(capaBruta).forEach((v) => brutos.push(v));
+      const porBruto: Record<string, string> = {};
+      for (const b of brutos) {
+        if (/^https?:\/\//i.test(b)) porBruto[b] = b;
+        else {
+          const [assinada] = await resolveImagens([b]);
+          if (assinada) porBruto[b] = assinada;
+        }
+      }
+
       cats.forEach((c) => {
         const prev = map.get(c.slug);
         map.set(c.slug, { slug: c.slug, nome: c.nome, descricao: c.descricao ?? prev?.descricao ?? null, imagem: prev?.imagem });
       });
-      return { categorias: Array.from(map.values()), contagem };
+      const lista = Array.from(map.values()).map((c) => {
+        const bruto = capaBruta[c.slug];
+        const resolvida = bruto ? porBruto[bruto] : "";
+        return { ...c, imagem: resolvida || c.imagem };
+      });
+      return { categorias: lista, contagem };
     },
   });
   const categorias = data?.categorias ?? staticCategorias.map((c) => ({ slug: c.slug, nome: c.nome, descricao: c.descricao, imagem: c.imagem }));

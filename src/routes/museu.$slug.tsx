@@ -76,7 +76,7 @@ function Categoria() {
           <ProdutosFiltro
             produtos={itens}
             capas={capas}
-            categorias={[{ slug: categoria.slug, nome: categoria.nome, descricao: categoria.descricao }]}
+            categorias={[{ slug: categoria.slug, nome: categoria.nome, descricao: categoria.descricao, imagem_url: null }]}
             categoriaFixa={categoria.slug}
           />
         )}
