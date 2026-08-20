@@ -424,12 +424,58 @@ function AdminPage() {
           <p className="mt-1 text-xs text-muted-foreground">
             Categorias padrão estão pré-cadastradas. Você pode adicionar novas a qualquer momento.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {todasCategorias.map((c) => (
-              <span key={c.slug} className="rounded-full border border-border bg-background px-3 py-1 text-xs text-coffee">
-                {c.nome}
-              </span>
-            ))}
+          <p className="mt-3 text-xs text-muted-foreground">
+            Cada categoria pode ter uma <strong>capa</strong> (a foto que aparece no card do Museu Digital).
+            Se você não definir nenhuma, o site usa automaticamente a arte padrão da categoria ou a primeira foto de uma peça cadastrada nela.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {todasCategorias.map((c) => {
+              const db = categorias.find((x) => x.slug === c.slug);
+              return (
+                <div key={c.slug} className="rounded-md border border-border bg-background p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-sm text-coffee">{c.nome}</strong>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {db?.imagem_url ? "capa definida" : "capa automática"}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => enviarCapaCategoria(c.slug, e.target.files)}
+                      className="text-xs"
+                      disabled={!db}
+                    />
+                    {db?.imagem_url && (
+                      <button
+                        onClick={() => { setCapaCat({ ...capaCat, [c.slug]: "" }); definirCapaUrl(c.slug); }}
+                        className="text-xs text-red-700 underline"
+                      >
+                        remover capa
+                      </button>
+                    )}
+                  </div>
+                  {db && (
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        type="url"
+                        placeholder="ou cole uma URL de imagem"
+                        value={capaCat[c.slug] ?? ""}
+                        onChange={(e) => setCapaCat({ ...capaCat, [c.slug]: e.target.value })}
+                        className="flex-1 rounded border border-border bg-background px-2 py-1 text-xs"
+                      />
+                      <button onClick={() => definirCapaUrl(c.slug)} className="rounded bg-coffee px-3 py-1 text-xs text-parchment">
+                        salvar
+                      </button>
+                    </div>
+                  )}
+                  {!db && (
+                    <p className="mt-2 text-[11px] text-muted-foreground">Categoria padrão do site (já possui arte própria).</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_2fr_auto]">
             <input
