@@ -33,7 +33,7 @@ type Produto = {
   destaque: boolean;
 };
 
-type Categoria = { slug: string; nome: string; descricao: string | null };
+type Categoria = { slug: string; nome: string; descricao: string | null; imagem_url?: string | null };
 
 type CampoTipo = "text" | "textarea" | "number" | "date" | "url" | "select" | "boolean";
 type CampoDef = {
@@ -94,6 +94,7 @@ function AdminPage() {
   const [adminJaExiste, setAdminJaExiste] = useState(false);
   const [editing, setEditing] = useState<Produto | (Omit<Produto, "id"> & { id?: string }) | null>(null);
   const [novaCat, setNovaCat] = useState({ slug: "", nome: "", descricao: "" });
+  const [capaCat, setCapaCat] = useState<Record<string, string>>({});
   const [extraField, setExtraField] = useState({ key: "", value: "" });
   const [campoCatSel, setCampoCatSel] = useState<string>("");
   const [novoCampo, setNovoCampo] = useState<{
@@ -237,6 +238,30 @@ function AdminPage() {
     const { error } = await supabase.from("categorias").insert(novaCat);
     if (error) return alert(error.message);
     setNovaCat({ slug: "", nome: "", descricao: "" });
+    await refresh();
+  }
+
+  async function enviarCapaCategoria(slug: string, files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() ?? "jpg";
+      const path = `categorias/${slug}-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("produtos").upload(path, file, { cacheControl: "3600" });
+      if (error) return alert(error.message);
+      const { error: e2 } = await supabase.from("categorias").update({ imagem_url: path }).eq("slug", slug);
+      if (e2) return alert(e2.message);
+      await refresh();
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function definirCapaUrl(slug: string) {
+    const url = capaCat[slug]?.trim();
+    const { error } = await supabase.from("categorias").update({ imagem_url: url || null }).eq("slug", slug);
+    if (error) return alert(error.message);
     await refresh();
   }
 
