@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -73,11 +74,7 @@ function Publicacao() {
         <h1 className="mt-3 font-display text-4xl text-coffee md:text-5xl">{item.titulo}</h1>
         {item.resumo && <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{item.resumo}</p>}
 
-        {fotos[0] && (
-          <div className="mt-8 flex justify-center overflow-hidden rounded-lg border border-border bg-secondary/30">
-            <img src={fotos[0]} alt={item.titulo} className="max-h-[70vh] w-full object-contain" />
-          </div>
-        )}
+        {fotos.length > 0 && <Galeria fotos={fotos} titulo={item.titulo} />}
 
         {video && (
           <div className="mt-8 aspect-video overflow-hidden rounded-lg border border-border bg-black">
@@ -92,16 +89,6 @@ function Publicacao() {
         {item.conteudo && (
           <div className="mt-8 space-y-4 text-[15px] leading-relaxed text-foreground">
             {item.conteudo.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
-          </div>
-        )}
-
-        {fotos.length > 1 && (
-          <div className="mt-10 grid gap-3 sm:grid-cols-3">
-            {fotos.slice(1).map((f) => (
-              <div key={f} className="flex aspect-square items-center justify-center overflow-hidden rounded border border-border bg-secondary/30">
-                <img src={f} alt={item.titulo} className="h-full w-full object-contain" loading="lazy" />
-              </div>
-            ))}
           </div>
         )}
 
