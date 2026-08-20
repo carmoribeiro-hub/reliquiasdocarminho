@@ -60,18 +60,21 @@ export type Database = {
         Row: {
           created_at: string
           descricao: string | null
+          imagem_url: string | null
           nome: string
           slug: string
         }
         Insert: {
           created_at?: string
           descricao?: string | null
+          imagem_url?: string | null
           nome: string
           slug: string
         }
         Update: {
           created_at?: string
           descricao?: string | null
+          imagem_url?: string | null
           nome?: string
           slug?: string
         }
