@@ -132,12 +132,12 @@ export async function listarPorCategoria(slug: string): Promise<ProdutoDB[]> {
   return (data ?? []) as ProdutoDB[];
 }
 
-export type CategoriaDB = { slug: string; nome: string; descricao: string | null };
+export type CategoriaDB = { slug: string; nome: string; descricao: string | null; imagem_url: string | null };
 
 export async function listarCategorias(): Promise<CategoriaDB[]> {
   const { data, error } = await supabase
     .from("categorias")
-    .select("slug, nome, descricao")
+    .select("slug, nome, descricao, imagem_url")
     .order("nome");
   if (error) throw error;
   return (data ?? []) as CategoriaDB[];
