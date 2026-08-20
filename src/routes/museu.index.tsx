@@ -38,11 +38,14 @@ function MuseuIndex() {
         if (foto) capaBruta[p.categoria_slug] = foto;
       }
       Object.values(capaBruta).forEach((v) => brutos.push(v));
-      const resolvidas = await resolveImagens(brutos);
       const porBruto: Record<string, string> = {};
-      brutos.forEach((b, i) => {
-        porBruto[b] = /^https?:\/\//i.test(b) ? b : (resolvidas.find((r) => r.includes(encodeURI(b).split("/").pop() ?? "")) ?? resolvidas[i] ?? "");
-      });
+      for (const b of brutos) {
+        if (/^https?:\/\//i.test(b)) porBruto[b] = b;
+        else {
+          const [assinada] = await resolveImagens([b]);
+          if (assinada) porBruto[b] = assinada;
+        }
+      }
 
       cats.forEach((c) => {
         const prev = map.get(c.slug);
