@@ -33,6 +33,85 @@ export const Route = createFileRoute("/curiosidades/$slug")({
 });
 
 function Publicacao() {
+  return <PublicacaoConteudo />;
+}
+
+function Galeria({ fotos, titulo }: { fotos: string[]; titulo: string }) {
+  const [ativa, setAtiva] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const atual = fotos[Math.min(ativa, fotos.length - 1)];
+
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoom(false);
+      if (e.key === "ArrowRight") setAtiva((i) => (i + 1) % fotos.length);
+      if (e.key === "ArrowLeft") setAtiva((i) => (i - 1 + fotos.length) % fotos.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom, fotos.length]);
+
+  return (
+    <div className="mt-8">
+      <div className="relative flex justify-center overflow-hidden rounded-lg border border-border bg-secondary/30">
+        <button type="button" onClick={() => setZoom(true)} className="w-full cursor-zoom-in">
+          <img src={atual} alt={titulo} className="max-h-[70vh] w-full object-contain p-2" />
+        </button>
+        {fotos.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Foto anterior"
+              onClick={() => setAtiva((i) => (i - 1 + fotos.length) % fotos.length)}
+              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-coffee/70 px-3 py-2 text-parchment"
+            >‹</button>
+            <button
+              type="button"
+              aria-label="Próxima foto"
+              onClick={() => setAtiva((i) => (i + 1) % fotos.length)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-coffee/70 px-3 py-2 text-parchment"
+            >›</button>
+            <span className="absolute bottom-2 right-3 rounded bg-coffee/70 px-2 py-0.5 text-[11px] text-parchment">
+              {ativa + 1}/{fotos.length}
+            </span>
+          </>
+        )}
+      </div>
+
+      {fotos.length > 1 && (
+        <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+          {fotos.map((f, i) => (
+            <button
+              key={f + i}
+              type="button"
+              onClick={() => setAtiva(i)}
+              aria-label={`Ver foto ${i + 1}`}
+              className={
+                "flex aspect-square items-center justify-center overflow-hidden rounded border bg-secondary/30 " +
+                (i === ativa ? "border-gold ring-1 ring-gold" : "border-border")
+              }
+            >
+              <img src={f} alt={`${titulo} — foto ${i + 1}`} loading="lazy" className="h-full w-full object-contain p-1" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {zoom && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-coffee/90 p-4"
+          onClick={() => setZoom(false)}
+        >
+          <img src={atual} alt={titulo} className="max-h-[90vh] max-w-full object-contain" />
+          <button type="button" aria-label="Fechar" className="absolute right-4 top-4 text-2xl text-parchment">×</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PublicacaoConteudo() {
   const { slug } = Route.useParams();
   const { data, isLoading } = useQuery({
     queryKey: ["curiosidade", slug],
