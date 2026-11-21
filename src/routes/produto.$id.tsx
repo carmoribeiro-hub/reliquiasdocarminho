@@ -16,7 +16,7 @@ export const Route = createFileRoute("/produto/$id")({
     <SiteLayout>
       <div className="mx-auto max-w-2xl px-5 py-24 text-center">
         <h1 className="font-display text-3xl text-coffee">Algo deu errado</h1>
-        <p className="mt-3 text-sm text-muted-foreground">{error.message}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
       </div>
     </SiteLayout>
   ),

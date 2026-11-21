@@ -9,62 +9,31 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as MuseuRouteImport } from './routes/museu'
-import { Route as LojaRouteImport } from './routes/loja'
-import { Route as DoLixoAArteRouteImport } from './routes/do-lixo-a-arte'
-import { Route as CuriosidadesRouteImport } from './routes/curiosidades'
-import { Route as ContatoRouteImport } from './routes/contato'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AcervoRouteImport } from './routes/acervo'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as MuseuIndexRouteImport } from './routes/museu.index'
-import { Route as CuriosidadesIndexRouteImport } from './routes/curiosidades.index'
-import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
-import { Route as MuseuSlugRouteImport } from './routes/museu.$slug'
-import { Route as CuriosidadesSlugRouteImport } from './routes/curiosidades.$slug'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AcervoRouteImport } from './routes/acervo'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContatoRouteImport } from './routes/contato'
+import { Route as CuriosidadesRouteImport } from './routes/curiosidades'
+import { Route as DoLixoAArteRouteImport } from './routes/do-lixo-a-arte'
+import { Route as LojaRouteImport } from './routes/loja'
+import { Route as MuseuRouteImport } from './routes/museu'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as CuriosidadesIndexRouteImport } from './routes/curiosidades.index'
+import { Route as CuriosidadesSlugRouteImport } from './routes/curiosidades.$slug'
+import { Route as MuseuIndexRouteImport } from './routes/museu.index'
+import { Route as MuseuSlugRouteImport } from './routes/museu.$slug'
+import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 
-const SobreRoute = SobreRouteImport.update({
-  id: '/sobre',
-  path: '/sobre',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MuseuRoute = MuseuRouteImport.update({
-  id: '/museu',
-  path: '/museu',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LojaRoute = LojaRouteImport.update({
-  id: '/loja',
-  path: '/loja',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DoLixoAArteRoute = DoLixoAArteRouteImport.update({
-  id: '/do-lixo-a-arte',
-  path: '/do-lixo-a-arte',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CuriosidadesRoute = CuriosidadesRouteImport.update({
-  id: '/curiosidades',
-  path: '/curiosidades',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContatoRoute = ContatoRouteImport.update({
-  id: '/contato',
-  path: '/contato',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcervoRoute = AcervoRouteImport.update({
@@ -72,44 +41,75 @@ const AcervoRoute = AcervoRouteImport.update({
   path: '/acervo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MuseuIndexRoute = MuseuIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MuseuRoute,
+const CuriosidadesRoute = CuriosidadesRouteImport.update({
+  id: '/curiosidades',
+  path: '/curiosidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoLixoAArteRoute = DoLixoAArteRouteImport.update({
+  id: '/do-lixo-a-arte',
+  path: '/do-lixo-a-arte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LojaRoute = LojaRouteImport.update({
+  id: '/loja',
+  path: '/loja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MuseuRoute = MuseuRouteImport.update({
+  id: '/museu',
+  path: '/museu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const CuriosidadesIndexRoute = CuriosidadesIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => CuriosidadesRoute,
 } as any)
-const ProdutoIdRoute = ProdutoIdRouteImport.update({
-  id: '/produto/$id',
-  path: '/produto/$id',
-  getParentRoute: () => rootRouteImport,
+const CuriosidadesSlugRoute = CuriosidadesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => CuriosidadesRoute,
+} as any)
+const MuseuIndexRoute = MuseuIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MuseuRoute,
 } as any)
 const MuseuSlugRoute = MuseuSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => MuseuRoute,
 } as any)
-const CuriosidadesSlugRoute = CuriosidadesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => CuriosidadesRoute,
-} as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ProdutoIdRoute = ProdutoIdRouteImport.update({
+  id: '/produto/$id',
+  path: '/produto/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -239,67 +239,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sobre': {
-      id: '/sobre'
-      path: '/sobre'
-      fullPath: '/sobre'
-      preLoaderRoute: typeof SobreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/museu': {
-      id: '/museu'
-      path: '/museu'
-      fullPath: '/museu'
-      preLoaderRoute: typeof MuseuRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/loja': {
-      id: '/loja'
-      path: '/loja'
-      fullPath: '/loja'
-      preLoaderRoute: typeof LojaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/do-lixo-a-arte': {
-      id: '/do-lixo-a-arte'
-      path: '/do-lixo-a-arte'
-      fullPath: '/do-lixo-a-arte'
-      preLoaderRoute: typeof DoLixoAArteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/curiosidades': {
-      id: '/curiosidades'
-      path: '/curiosidades'
-      fullPath: '/curiosidades'
-      preLoaderRoute: typeof CuriosidadesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contato': {
-      id: '/contato'
-      path: '/contato'
-      fullPath: '/contato'
-      preLoaderRoute: typeof ContatoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/acervo': {
-      id: '/acervo'
-      path: '/acervo'
-      fullPath: '/acervo'
-      preLoaderRoute: typeof AcervoRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -309,19 +253,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/acervo': {
+      id: '/acervo'
+      path: '/acervo'
+      fullPath: '/acervo'
+      preLoaderRoute: typeof AcervoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/museu/': {
-      id: '/museu/'
-      path: '/'
-      fullPath: '/museu/'
-      preLoaderRoute: typeof MuseuIndexRouteImport
-      parentRoute: typeof MuseuRoute
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/curiosidades': {
+      id: '/curiosidades'
+      path: '/curiosidades'
+      fullPath: '/curiosidades'
+      preLoaderRoute: typeof CuriosidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/do-lixo-a-arte': {
+      id: '/do-lixo-a-arte'
+      path: '/do-lixo-a-arte'
+      fullPath: '/do-lixo-a-arte'
+      preLoaderRoute: typeof DoLixoAArteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loja': {
+      id: '/loja'
+      path: '/loja'
+      fullPath: '/loja'
+      preLoaderRoute: typeof LojaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/museu': {
+      id: '/museu'
+      path: '/museu'
+      fullPath: '/museu'
+      preLoaderRoute: typeof MuseuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/curiosidades/': {
       id: '/curiosidades/'
@@ -330,12 +330,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CuriosidadesIndexRouteImport
       parentRoute: typeof CuriosidadesRoute
     }
-    '/produto/$id': {
-      id: '/produto/$id'
-      path: '/produto/$id'
-      fullPath: '/produto/$id'
-      preLoaderRoute: typeof ProdutoIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/curiosidades/$slug': {
+      id: '/curiosidades/$slug'
+      path: '/$slug'
+      fullPath: '/curiosidades/$slug'
+      preLoaderRoute: typeof CuriosidadesSlugRouteImport
+      parentRoute: typeof CuriosidadesRoute
+    }
+    '/museu/': {
+      id: '/museu/'
+      path: '/'
+      fullPath: '/museu/'
+      preLoaderRoute: typeof MuseuIndexRouteImport
+      parentRoute: typeof MuseuRoute
     }
     '/museu/$slug': {
       id: '/museu/$slug'
@@ -344,19 +351,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MuseuSlugRouteImport
       parentRoute: typeof MuseuRoute
     }
-    '/curiosidades/$slug': {
-      id: '/curiosidades/$slug'
-      path: '/$slug'
-      fullPath: '/curiosidades/$slug'
-      preLoaderRoute: typeof CuriosidadesSlugRouteImport
-      parentRoute: typeof CuriosidadesRoute
-    }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/produto/$id': {
+      id: '/produto/$id'
+      path: '/produto/$id'
+      fullPath: '/produto/$id'
+      preLoaderRoute: typeof ProdutoIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }

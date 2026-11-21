@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
 import { AdminCuriosidades } from "@/components/AdminCuriosidades";
+import { gerarTextoIA } from "@/lib/ia.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
@@ -822,9 +823,11 @@ function AdminPage() {
                 </div>
 
                 <Field label="Descrição" className="sm:col-span-2">
+                  <BotaoIA tipo="descricao" editing={editing} categoriaNome={categorias.find((c) => c.slug === editing.categoria_slug)?.nome} onTexto={(t) => setEditing({ ...editing, descricao: t })} />
                   <textarea rows={3} value={editing.descricao ?? ""} onChange={(e) => setEditing({ ...editing, descricao: e.target.value })} className={inputCls} />
                 </Field>
                 <Field label="Curiosidade histórica" className="sm:col-span-2">
+                  <BotaoIA tipo="curiosidade" editing={editing} categoriaNome={categorias.find((c) => c.slug === editing.categoria_slug)?.nome} onTexto={(t) => setEditing({ ...editing, curiosidade: t })} />
                   <textarea rows={2} value={editing.curiosidade ?? ""} onChange={(e) => setEditing({ ...editing, curiosidade: e.target.value })} className={inputCls} />
                 </Field>
 
@@ -997,5 +1000,44 @@ function DynamicField({
       <div className="mt-1">{input}</div>
       {def.ajuda && <p className="mt-1 text-[11px] text-muted-foreground">{def.ajuda}</p>}
     </label>
+  );
+}
+
+function BotaoIA({ tipo, editing, categoriaNome, onTexto }: {
+  tipo: "descricao" | "curiosidade";
+  editing: { titulo?: string | null; ano?: string | null; fabricante?: string | null; estado?: string | null; raridade?: string | null; descricao?: string | null; categoria_slug?: string | null };
+  categoriaNome?: string;
+  onTexto: (t: string) => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  async function gerar() {
+    setErro(null);
+    if (!editing.titulo?.trim()) { setErro("Preencha o título primeiro."); return; }
+    setLoading(true);
+    try {
+      const r = await gerarTextoIA({ data: {
+        tipo,
+        titulo: editing.titulo,
+        categoria: categoriaNome ?? editing.categoria_slug ?? "",
+        ano: editing.ano ?? "",
+        fabricante: editing.fabricante ?? "",
+        estado: editing.estado ?? "",
+        raridade: editing.raridade ?? "",
+        notas: tipo === "curiosidade" ? (editing.descricao ?? "") : "",
+      } });
+      onTexto(r.texto);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Erro ao gerar texto.");
+    } finally { setLoading(false); }
+  }
+  return (
+    <div className="mb-1 flex items-center gap-3">
+      <button type="button" onClick={gerar} disabled={loading}
+        className="rounded border border-gold/60 bg-gold/10 px-3 py-1 text-xs text-coffee hover:bg-gold/20 disabled:opacity-50">
+        {loading ? "Escrevendo…" : "✨ Gerar com IA"}
+      </button>
+      {erro && <span className="text-xs text-destructive">{erro}</span>}
+    </div>
   );
 }
