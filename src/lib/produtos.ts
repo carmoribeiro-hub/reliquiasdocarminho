@@ -1,3 +1,4 @@
+import { assinarImagens } from "./storage.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export type ProdutoDB = {
@@ -28,14 +29,21 @@ function isHttpUrl(v: string | null | undefined): v is string {
 }
 
 async function signPaths(paths: string[]): Promise<Record<string, string>> {
-  const map: Record<string, string> = {};
-  if (paths.length === 0) return map;
-  const { data } = await supabase.storage
-    .from("produtos")
-    .createSignedUrls(paths, 60 * 60 * 24);
-  (data ?? []).forEach((s) => {
-    if (s.path && s.signedUrl) map[s.path] = s.signedUrl;
-  });
+  if (paths.length === 0) return {};
+  let map: Record<string, string> = {};
+  try {
+    map = await assinarImagens({ data: { paths } });
+  } catch {
+    map = {};
+  }
+  // Arquivos ainda não salvos (pré-visualização do admin): assina direto, permitido só a admins.
+  const faltando = paths.filter((p) => !map[p]);
+  if (faltando.length && typeof window !== "undefined") {
+    const { data } = await supabase.storage.from("produtos").createSignedUrls(faltando, 60 * 60 * 24);
+    (data ?? []).forEach((s) => {
+      if (s.path && s.signedUrl) map[s.path] = s.signedUrl;
+    });
+  }
   return map;
 }
 
