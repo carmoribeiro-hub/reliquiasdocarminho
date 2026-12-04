@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -22,12 +22,13 @@ export type Database = {
           created_at: string
           id: string
           obrigatorio: boolean
-          opcoes: Json
+          opcoes: NonNullable<Json>
           ordem: number
           rotulo: string
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ajuda?: string | null
           categoria_slug: string
@@ -35,7 +36,7 @@ export type Database = {
           created_at?: string
           id?: string
           obrigatorio?: boolean
-          opcoes?: Json
+          opcoes?: NonNullable<Json>
           ordem?: number
           rotulo: string
           tipo?: string
@@ -48,7 +49,7 @@ export type Database = {
           created_at?: string
           id?: string
           obrigatorio?: boolean
-          opcoes?: Json
+          opcoes?: NonNullable<Json>
           ordem?: number
           rotulo?: string
           tipo?: string
@@ -64,6 +65,7 @@ export type Database = {
           nome: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string | null
@@ -102,6 +104,7 @@ export type Database = {
           updated_at: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           autor?: string | null
@@ -155,7 +158,7 @@ export type Database = {
           curiosidade: string | null
           descricao: string | null
           destaque: boolean
-          detalhes: Json
+          detalhes: NonNullable<Json>
           estado: string | null
           fabricante: string | null
           id: string
@@ -171,6 +174,7 @@ export type Database = {
           vendido: boolean
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           a_venda?: boolean
           ano?: string | null
@@ -179,7 +183,7 @@ export type Database = {
           curiosidade?: string | null
           descricao?: string | null
           destaque?: boolean
-          detalhes?: Json
+          detalhes?: NonNullable<Json>
           estado?: string | null
           fabricante?: string | null
           id?: string
@@ -203,7 +207,7 @@ export type Database = {
           curiosidade?: string | null
           descricao?: string | null
           destaque?: boolean
-          detalhes?: Json
+          detalhes?: NonNullable<Json>
           estado?: string | null
           fabricante?: string | null
           id?: string
@@ -228,6 +232,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -247,7 +252,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
