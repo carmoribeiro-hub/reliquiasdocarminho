@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
 import { AdminCuriosidades } from "@/components/AdminCuriosidades";
+import { AdminPedidos } from "@/components/AdminPedidos";
 import { gerarTextoIA } from "@/lib/ia.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -598,6 +599,9 @@ function AdminPage() {
             </div>
           </div>
         </div>
+
+        {/* Pedidos */}
+        <AdminPedidos />
 
         {/* Curiosidades / Blog */}
         <AdminCuriosidades />

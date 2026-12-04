@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Purchase orders: stored in `pedidos` via direct anon insert (RLS insert-only, status must be novo); admin-only read/update. Why: no visitor can read leads.

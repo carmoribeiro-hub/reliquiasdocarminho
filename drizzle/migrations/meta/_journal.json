@@ -8,6 +8,13 @@
       "when": 1796411558007,
       "tag": "0000_restrict_public_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796411960851,
+      "tag": "0001_create_pedidos",
+      "breakpoints": true
     }
   ]
 }

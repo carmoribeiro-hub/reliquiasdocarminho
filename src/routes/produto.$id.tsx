@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -213,17 +214,45 @@ function Produto() {
         </div>
       </div>
 
-      {open && <CompraModal peca={peca.titulo} onClose={() => setOpen(false)} />}
+      {open && <CompraModal peca={peca.titulo} produtoId={peca.id} onClose={() => setOpen(false)} />}
     </SiteLayout>
   );
 }
 
-function CompraModal({ peca, onClose }: { peca: string; onClose: () => void }) {
+const WHATSAPP = "5562991479604";
+
+function CompraModal({ peca, produtoId, onClose }: { peca: string; produtoId: string; onClose: () => void }) {
   const [sent, setSent] = useState(false);
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const [nomeEnviado, setNomeEnviado] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setErro(null);
+    const fd = new FormData(e.currentTarget);
+    const v = (k: string) => String(fd.get(k) ?? "").trim() || null;
+    const nome = v("nome") ?? "";
+    setEnviando(true);
+    const { error } = await supabase.from("pedidos").insert({
+      produto_id: produtoId,
+      produto_titulo: peca,
+      nome,
+      email: v("email"),
+      telefone: v("telefone"),
+      instagram: v("instagram"),
+      cidade: v("cidade"),
+      estado: v("estado"),
+      cep: v("cep"),
+    });
+    setEnviando(false);
+    if (error) {
+      setErro("Não foi possível enviar seu pedido. Verifique os dados e tente novamente.");
+      return;
+    }
+    setNomeEnviado(nome);
     setSent(true);
   }
+  const waLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Sou ${nomeEnviado} e acabei de fazer um pedido da peça "${peca}" no site Relíquias do Carminho. Gostaria de confirmar.`)}`;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-coffee/70 p-4" onClick={onClose}>
       <div className="w-full max-w-lg rounded-xl border border-border bg-parchment p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
@@ -233,7 +262,10 @@ function CompraModal({ peca, onClose }: { peca: string; onClose: () => void }) {
             <p className="mt-3 text-sm text-muted-foreground">
               Em breve entraremos em contato para pagamento e envio.
             </p>
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <a href={waLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-coffee px-4 py-2 text-xs text-parchment">
+                <MessageCircle className="h-4 w-4" /> Confirmar pedido no WhatsApp
+              </a>
               <a href="https://instagram.com/reliquiasdocarminho" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-coffee px-4 py-2 text-xs text-parchment">
                 <Instagram className="h-4 w-4" /> Instagram
               </a>
@@ -261,12 +293,10 @@ function CompraModal({ peca, onClose }: { peca: string; onClose: () => void }) {
               ))}
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                <MessageCircle className="h-3 w-3" /> Encaminhamos para WhatsApp, Instagram e e-mail.
-              </p>
+              <p className="text-[11px] text-red-700" role="alert">{erro}</p>
               <div className="flex gap-2">
                 <button type="button" onClick={onClose} className="rounded-full border border-border px-4 py-2 text-xs">Cancelar</button>
-                <button type="submit" className="rounded-full bg-coffee px-5 py-2 text-xs text-parchment">Enviar pedido</button>
+                <button type="submit" disabled={enviando} className="rounded-full bg-coffee px-5 py-2 text-xs text-parchment disabled:opacity-60">{enviando ? "Enviando…" : "Enviar pedido"}</button>
               </div>
             </div>
           </form>

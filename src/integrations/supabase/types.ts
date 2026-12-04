@@ -149,6 +149,52 @@ export type Database = {
         }
         Relationships: []
       }
+      pedidos: {
+        Row: {
+          cep: string | null
+          cidade: string | null
+          created_at: string
+          email: string | null
+          estado: string | null
+          id: string
+          instagram: string | null
+          nome: string
+          produto_id: string | null
+          produto_titulo: string
+          status: string
+          telefone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cep?: string | null
+          cidade?: string | null
+          created_at?: string
+          email?: string | null
+          estado?: string | null
+          id?: string
+          instagram?: string | null
+          nome: string
+          produto_id?: string | null
+          produto_titulo: string
+          status?: string
+          telefone?: string | null
+        }
+        Update: {
+          cep?: string | null
+          cidade?: string | null
+          created_at?: string
+          email?: string | null
+          estado?: string | null
+          id?: string
+          instagram?: string | null
+          nome?: string
+          produto_id?: string | null
+          produto_titulo?: string
+          status?: string
+          telefone?: string | null
+        }
+        Relationships: []
+      }
       produtos: {
         Row: {
           a_venda: boolean
