@@ -5,6 +5,7 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
 import { AdminCuriosidades } from "@/components/AdminCuriosidades";
 import { AdminPedidos } from "@/components/AdminPedidos";
+import { AdminMensagens } from "@/components/AdminMensagens";
 import { gerarTextoIA } from "@/lib/ia.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -602,6 +603,7 @@ function AdminPage() {
 
         {/* Pedidos */}
         <AdminPedidos />
+        <AdminMensagens />
 
         {/* Curiosidades / Blog */}
         <AdminCuriosidades />

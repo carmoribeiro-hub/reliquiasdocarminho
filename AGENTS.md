@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Purchase orders: stored in `pedidos` via direct anon insert (RLS insert-only, status must be novo); admin-only read/update. Why: no visitor can read leads.
+- Contact messages: stored in `mensagens_contato` (anon insert-only, admin read/delete). Owner emails wait on a verified sender domain. Why: leads are never lost even without email.
