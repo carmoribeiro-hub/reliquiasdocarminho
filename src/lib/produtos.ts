@@ -74,6 +74,19 @@ export async function resolveImagens(itens: string[] | null | undefined): Promis
   return Array.from(new Set(out));
 }
 
+/** Resolve caminhos e URLs preservando a associação com cada referência original. */
+export async function resolveMapaImagens(itens: string[] | null | undefined): Promise<Record<string, string>> {
+  const lista = Array.from(new Set((itens ?? []).filter(Boolean)));
+  const paths = lista.filter((x) => !isHttpUrl(x));
+  const signed = await signPaths(paths);
+  const map: Record<string, string> = {};
+  for (const item of lista) {
+    if (isHttpUrl(item)) map[item] = item;
+    else if (signed[item]) map[item] = signed[item];
+  }
+  return map;
+}
+
 /** Resolve apenas a capa (para listagem). */
 export async function resolveCapas(produtos: ProdutoDB[]): Promise<Record<string, string>> {
   const pathsPorProduto: Record<string, string> = {};

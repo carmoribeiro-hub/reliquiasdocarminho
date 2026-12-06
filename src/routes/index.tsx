@@ -1,8 +1,85 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Sparkles, BookOpen, Hammer } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import hero from "@/assets/hero-reliquias.jpg";
-import { categorias, pecas, artigos } from "@/lib/catalog";
+import { categorias as categoriasEstaticas } from "@/lib/catalog";
+import { listarCuriosidadesPublicas } from "@/lib/curiosidades";
+import {
+  listarCategorias,
+  listarTodosProdutos,
+  resolveCapas,
+  resolveMapaImagens,
+  type ProdutoDB,
+} from "@/lib/produtos";
+
+const homeQueryOptions = queryOptions({
+  queryKey: ["home", "acervo"],
+  queryFn: async () => {
+    const [produtos, artigos, cats] = await Promise.all([
+      listarTodosProdutos(),
+      listarCuriosidadesPublicas(),
+      listarCategorias(),
+    ]);
+    const destaques = produtos.slice(0, 6);
+    const publicacoes = artigos.slice(0, 4);
+    const primeiroPorCategoria = new Map<string, ProdutoDB>();
+    for (const produto of produtos) {
+      if (!primeiroPorCategoria.has(produto.categoria_slug)) {
+        primeiroPorCategoria.set(produto.categoria_slug, produto);
+      }
+    }
+    const produtosParaCapa = Array.from(
+      new Map(
+        [...destaques, ...primeiroPorCategoria.values()].map((produto) => [produto.id, produto]),
+      ).values(),
+    );
+    const capasPecas = await resolveCapas(produtosParaCapa);
+    const categoriasBase = categoriasEstaticas.map((categoria) => {
+      const cadastrada = cats.find((item) => item.slug === categoria.slug);
+      return {
+        ...categoria,
+        descricao: cadastrada?.descricao ?? categoria.descricao,
+        imagem_url: cadastrada?.imagem_url ?? null,
+      };
+    });
+    const referenciasCategorias: Record<string, string> = {};
+    const referenciasArtigos: Record<string, string> = {};
+    for (const categoria of categoriasBase) {
+      if (categoria.imagem_url) referenciasCategorias[categoria.slug] = categoria.imagem_url;
+    }
+    for (const artigo of publicacoes) {
+      const referencia = artigo.imagem_url || artigo.imagens.find(Boolean);
+      if (referencia) referenciasArtigos[artigo.id] = referencia;
+    }
+    const imagensResolvidas = await resolveMapaImagens([
+      ...Object.values(referenciasCategorias),
+      ...Object.values(referenciasArtigos),
+    ]);
+    const imagensUsadas = new Set<string>();
+    const categorias = categoriasBase.map((categoria) => {
+      const referencia = referenciasCategorias[categoria.slug];
+      const produto = primeiroPorCategoria.get(categoria.slug);
+      let imagem =
+        (referencia ? imagensResolvidas[referencia] : undefined) ||
+        (produto ? capasPecas[produto.id] : undefined);
+      if (!imagem && !imagensUsadas.has(categoria.imagem)) imagem = categoria.imagem;
+      if (imagem) imagensUsadas.add(imagem);
+      return {
+        slug: categoria.slug,
+        nome: categoria.nome,
+        descricao: categoria.descricao,
+        imagem,
+      };
+    });
+    const capasArtigos: Record<string, string> = {};
+    for (const [id, referencia] of Object.entries(referenciasArtigos)) {
+      const imagem = imagensResolvidas[referencia];
+      if (imagem) capasArtigos[id] = imagem;
+    }
+    return { destaques, publicacoes, categorias, capasPecas, capasArtigos };
+  },
+});
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -11,13 +88,30 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Objetos antigos, curiosidades, colecionismo e arte feita a partir da história. Guardando histórias, compartilhando memórias." },
       { property: "og:title", content: "Relíquias do Carminho" },
       { property: "og:description", content: "Antiquário digital, museu virtual e loja de colecionáveis raros." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(homeQueryOptions),
+  errorComponent: ({ error }) => (
+    <SiteLayout>
+      <div className="mx-auto max-w-2xl px-5 py-24 text-center">
+        <h1 className="font-display text-3xl text-coffee">Não foi possível carregar o acervo</h1>
+        <p className="mt-3 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
+      </div>
+    </SiteLayout>
+  ),
+  notFoundComponent: () => (
+    <SiteLayout>
+      <div className="mx-auto max-w-2xl px-5 py-24 text-center text-sm text-muted-foreground">Página não encontrada.</div>
+    </SiteLayout>
+  ),
   component: Index,
 });
 
 function Index() {
-  const destaque = pecas.slice(0, 6);
+  const { data } = useSuspenseQuery(homeQueryOptions);
+  const { destaques, publicacoes, categorias, capasPecas, capasArtigos } = data;
   return (
     <SiteLayout>
       {/* HERO */}
@@ -95,19 +189,30 @@ function Index() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {destaque.map((p) => (
+            {destaques.map((p) => (
               <article key={p.id} className="group overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
-                <div className="aspect-[4/3] overflow-hidden bg-muted">
-                  <img src={p.imagem} alt={p.titulo} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                    <span>{p.ano}</span>
-                    <span className="rounded-full border border-gold/60 px-2 py-0.5 text-gold">{p.raridade}</span>
+                <Link to="/produto/$id" params={{ id: p.id }} className="block">
+                  <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted">
+                    {capasPecas[p.id] ? (
+                      <img src={capasPecas[p.id]} alt={p.titulo} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                    ) : (
+                      <span className="text-xs uppercase tracking-widest text-muted-foreground">Sem imagem</span>
+                    )}
                   </div>
-                  <h3 className="mt-3 font-display text-xl text-coffee">{p.titulo}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.descricao}</p>
-                </div>
+                  <div className="p-5">
+                    <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                      <span>{p.ano}</span>
+                      {p.raridade && <span className="rounded-full border border-gold/60 px-2 py-0.5 text-gold">{p.raridade}</span>}
+                    </div>
+                    <h3 className="mt-3 font-display text-xl text-coffee">{p.titulo}</h3>
+                    {p.descricao && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{p.descricao}</p>}
+                    {p.preco !== null && (
+                      <p className="mt-3 font-display text-xl text-coffee">
+                        R$ {Number(p.preco).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                      </p>
+                    )}
+                  </div>
+                </Link>
               </article>
             ))}
           </div>
@@ -120,15 +225,19 @@ function Index() {
           <p className="text-xs uppercase tracking-[0.35em] text-gold">Museu Digital</p>
           <h2 className="mt-2 font-display text-4xl text-coffee md:text-5xl">Categorias do acervo</h2>
           <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground">
-            Onze gabinetes de curiosidades, cada um dedicado a uma família de objetos que
+            {categorias.length} gabinetes de curiosidades, cada um dedicado a uma família de objetos que
             atravessou o tempo.
           </p>
         </div>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categorias.slice(0, 8).map((c) => (
+          {categorias.map((c) => (
             <Link key={c.slug} to="/museu/$slug" params={{ slug: c.slug }} className="group relative block overflow-hidden rounded-lg border border-border">
-              <div className="aspect-square overflow-hidden">
-                <img src={c.imagem} alt={c.nome} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+              <div className="flex aspect-square items-center justify-center overflow-hidden bg-muted">
+                {c.imagem ? (
+                  <img src={c.imagem} alt={c.nome} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy" />
+                ) : (
+                  <span className="p-4 text-center font-display text-xl text-coffee">{c.nome}</span>
+                )}
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-coffee/95 via-coffee/30 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4">
@@ -152,16 +261,25 @@ function Index() {
             </Link>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {artigos.map((a) => (
-              <article key={a.slug} className="group overflow-hidden rounded-lg border border-parchment/15 bg-coffee/40">
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img src={a.imagem} alt={a.titulo} className="h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-                </div>
-                <div className="p-5">
-                  <p className="text-[10px] uppercase tracking-[0.25em] text-gold">{a.categoria} · {a.epoca}</p>
-                  <h3 className="mt-2 font-display text-lg leading-snug">{a.titulo}</h3>
-                  <p className="mt-2 text-xs text-parchment/70 line-clamp-3">{a.resumo}</p>
-                </div>
+            {publicacoes.length === 0 && (
+              <p className="text-sm text-parchment/70">Nenhuma publicação cadastrada ainda.</p>
+            )}
+            {publicacoes.map((a) => (
+              <article key={a.id} className="group overflow-hidden rounded-lg border border-parchment/15 bg-coffee/40">
+                <Link to="/curiosidades/$slug" params={{ slug: a.slug }} className="block">
+                  <div className="flex aspect-[4/3] items-center justify-center overflow-hidden">
+                    {capasArtigos[a.id] ? (
+                      <img src={capasArtigos[a.id]} alt={a.titulo} className="h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                    ) : (
+                      <span className="text-xs uppercase tracking-widest text-parchment/70">Sem imagem</span>
+                    )}
+                  </div>
+                  <div className="p-5">
+                    <p className="text-[10px] uppercase tracking-[0.25em] text-gold">{[a.categoria, a.epoca].filter(Boolean).join(" · ") || "Curiosidade"}</p>
+                    <h3 className="mt-2 font-display text-lg leading-snug">{a.titulo}</h3>
+                    {(a.resumo || a.conteudo) && <p className="mt-2 text-xs text-parchment/70 line-clamp-3">{a.resumo || a.conteudo}</p>}
+                  </div>
+                </Link>
               </article>
             ))}
           </div>
@@ -184,7 +302,7 @@ function Index() {
             </Link>
           </div>
           <div className="overflow-hidden rounded-xl border border-border">
-            <img src={categorias[11].imagem} alt="Escultura de arte sustentável feita com engrenagens" className="h-full w-full object-cover" loading="lazy" />
+            <img src={categoriasEstaticas[11].imagem} alt="Escultura de arte sustentável feita com engrenagens" className="h-full w-full object-cover" loading="lazy" />
           </div>
         </div>
       </section>
