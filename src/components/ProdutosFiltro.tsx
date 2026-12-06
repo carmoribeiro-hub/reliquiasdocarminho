@@ -8,9 +8,17 @@ type Props = {
   categorias: CategoriaDB[];
   mostrarPreco?: boolean;
   categoriaFixa?: string;
+  legendaCard?: string;
 };
 
-export function ProdutosFiltro({ produtos, capas, categorias, mostrarPreco = false, categoriaFixa }: Props) {
+export function ProdutosFiltro({
+  produtos,
+  capas,
+  categorias,
+  mostrarPreco = false,
+  categoriaFixa,
+  legendaCard,
+}: Props) {
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState<string>(categoriaFixa ?? "");
   const [raridade, setRaridade] = useState("");
@@ -211,6 +219,7 @@ export function ProdutosFiltro({ produtos, capas, categorias, mostrarPreco = fal
                   {!mostrarPreco && p.descricao && (
                     <p className="mt-2 text-sm text-muted-foreground line-clamp-3">{p.descricao}</p>
                   )}
+                  {legendaCard && <p className="mt-3 text-[11px] text-muted-foreground">{legendaCard}</p>}
                 </div>
               </Link>
             ))}

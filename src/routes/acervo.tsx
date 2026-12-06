@@ -41,7 +41,7 @@ function Acervo() {
         {isLoading ? (
           <p className="text-center text-sm text-muted-foreground">Carregando acervo…</p>
         ) : (
-          <ProdutosFiltro produtos={produtos} capas={capas} categorias={cats} />
+          <ProdutosFiltro produtos={produtos} capas={capas} categorias={cats} mostrarPreco={false} legendaCard="acervo pessoal" />
         )}
       </div>
     </SiteLayout>
