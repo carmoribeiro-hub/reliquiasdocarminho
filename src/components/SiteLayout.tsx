@@ -1,3 +1,4 @@
+import { BrandSeal } from "@/components/BrandSeal";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Menu, X, Instagram, Mail } from "lucide-react";
@@ -19,13 +20,11 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gold/70 bg-parchment font-display text-lg font-semibold text-coffee">
-            R
-          </span>
+<BrandSeal className="h-12 w-12 shrink-0" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-display text-lg text-coffee">Relíquias do Carminho</span>
             <span className="hidden text-[10px] uppercase tracking-[0.3em] text-muted-foreground sm:block">
-              Antiquário · Museu · Loja
+              <span className="text-carmine">Relembrando o passado</span>
             </span>
           </span>
         </Link>
@@ -80,7 +79,13 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-border/60 bg-coffee text-parchment">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4 lg:px-8">
         <div className="md:col-span-2">
-          <h3 className="font-display text-2xl text-gold">Relíquias do Carminho</h3>
+          <div className="flex items-center gap-4">
+            <BrandSeal className="h-16 w-16 shrink-0" />
+            <div>
+              <h3 className="font-display text-2xl text-gold">Relíquias do Carminho</h3>
+              <p className="text-xs uppercase tracking-[0.3em] text-parchment/70">Relembrando o passado</p>
+            </div>
+          </div>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-parchment/80">
             Guardando histórias. Compartilhando memórias. Cada peça preservada
             representa uma parte da história que merece continuar viva.

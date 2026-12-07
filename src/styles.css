@@ -52,6 +52,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-gold: var(--gold);
+  --color-carmine: var(--carmine);
   --color-moss: var(--moss);
   --color-coffee: var(--coffee);
   --color-parchment: var(--parchment);
@@ -69,7 +70,7 @@
   --popover: oklch(0.965 0.022 82);
   --popover-foreground: oklch(0.255 0.035 50);
   /* Café profundo */
-  --primary: oklch(0.32 0.045 55);
+  --primary: oklch(0.45 0.15 25);
   --primary-foreground: oklch(0.96 0.025 85);
   /* Bege quente */
   --secondary: oklch(0.88 0.035 75);
@@ -86,6 +87,8 @@
   --ring: oklch(0.7 0.12 75);
   /* Tokens próprios */
   --gold: oklch(0.72 0.13 78);
+  /* Vermelho carmim da marca */
+  --carmine: oklch(0.45 0.15 25);
   --moss: oklch(0.42 0.06 130);
   --coffee: oklch(0.28 0.04 50);
   --parchment: oklch(0.95 0.03 82);
@@ -191,4 +194,9 @@
     height: 1px;
     background: linear-gradient(to right, transparent, var(--gold), transparent);
   }
+}
+
+
+@layer base {
+  main a:not([class]) { color: var(--carmine); text-decoration: underline; text-underline-offset: 3px; }
 }
