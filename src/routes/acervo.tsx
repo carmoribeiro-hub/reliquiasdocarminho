@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -5,12 +6,8 @@ import { listarTodosProdutos, listarCategorias, resolveCapas } from "@/lib/produ
 import { ProdutosFiltro } from "@/components/ProdutosFiltro";
 
 export const Route = createFileRoute("/acervo")({
-  head: () => ({
-    meta: [
-      { title: "Acervo Histórico — Relíquias do Carminho" },
-      { name: "description", content: "Acervo histórico completo: peças catalogadas com ano, fabricante, estado de conservação e raridade." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/acervo", "Acervo Histórico — Relíquias do Carminho", "Acervo histórico completo: peças catalogadas com ano, fabricante, estado de conservação e raridade."),
   component: Acervo,
 });
 

@@ -1,11 +1,13 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteLayout } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   component: ResetPasswordPage,
-  head: () => ({ meta: [{ title: "Redefinir senha — Relíquias do Carminho" }] }),
+  head: () => pageHead("/reset-password", "Redefinir senha — Relíquias do Carminho", "Redefinição de senha da conta administrativa do Relíquias do Carminho.", "website", true),
 });
 
 function ResetPasswordPage() {

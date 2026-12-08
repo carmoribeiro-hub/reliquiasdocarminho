@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -5,12 +6,8 @@ import { listarProdutosAVenda, listarCategorias, resolveCapas } from "@/lib/prod
 import { ProdutosFiltro } from "@/components/ProdutosFiltro";
 
 export const Route = createFileRoute("/loja")({
-  head: () => ({
-    meta: [
-      { title: "Loja Online — Relíquias do Carminho" },
-      { name: "description", content: "Loja de colecionáveis, antiguidades, arte sustentável e peças restauradas. Envio para todo o Brasil." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/loja", "Loja Online — Relíquias do Carminho", "Loja de colecionáveis, antiguidades, arte sustentável e peças restauradas. Envio para todo o Brasil."),
   component: Loja,
 });
 

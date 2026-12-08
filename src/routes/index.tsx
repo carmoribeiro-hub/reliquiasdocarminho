@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Sparkles, BookOpen, Hammer } from "lucide-react";
@@ -82,16 +83,8 @@ const homeQueryOptions = queryOptions({
 });
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Relíquias do Carminho — Antiquário, Museu e Loja de Colecionáveis" },
-      { name: "description", content: "Objetos antigos, curiosidades, colecionismo e arte feita a partir da história. Guardando histórias, compartilhando memórias." },
-      { property: "og:title", content: "Relíquias do Carminho" },
-      { property: "og:description", content: "Antiquário digital, museu virtual e loja de colecionáveis raros." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/", "Relíquias do Carminho — Antiquário, Museu e Loja de Colecionáveis", "Objetos antigos, curiosidades, colecionismo e arte feita a partir da história. Guardando histórias, compartilhando memórias."),
   loader: ({ context }) => context.queryClient.ensureQueryData(homeQueryOptions),
   errorComponent: ({ error }) => (
     <SiteLayout>

@@ -19,6 +19,7 @@ import { Route as DoLixoAArteRouteImport } from './routes/do-lixo-a-arte'
 import { Route as LojaRouteImport } from './routes/loja'
 import { Route as MuseuRouteImport } from './routes/museu'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as CuriosidadesIndexRouteImport } from './routes/curiosidades.index'
@@ -76,6 +77,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/loja': typeof LojaRoute
   '/museu': typeof MuseuRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/curiosidades/$slug': typeof CuriosidadesSlugRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/do-lixo-a-arte': typeof DoLixoAArteRoute
   '/loja': typeof LojaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/curiosidades/$slug': typeof CuriosidadesSlugRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/loja': typeof LojaRoute
   '/museu': typeof MuseuRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/curiosidades/$slug': typeof CuriosidadesSlugRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/loja'
     | '/museu'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/sobre'
     | '/admin'
     | '/curiosidades/$slug'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/do-lixo-a-arte'
     | '/loja'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/sobre'
     | '/admin'
     | '/curiosidades/$slug'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/loja'
     | '/museu'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/sobre'
     | '/_authenticated/admin'
     | '/curiosidades/$slug'
@@ -233,6 +245,7 @@ export interface RootRouteChildren {
   LojaRoute: typeof LojaRoute
   MuseuRoute: typeof MuseuRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
 }
@@ -307,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sobre': {
@@ -409,6 +429,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojaRoute: LojaRoute,
   MuseuRoute: MuseuRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   ProdutoIdRoute: ProdutoIdRoute,
 }

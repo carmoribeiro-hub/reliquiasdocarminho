@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Instagram, Mail, MessageCircle } from "lucide-react";
@@ -5,12 +6,8 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/contato")({
-  head: () => ({
-    meta: [
-      { title: "Contato — Relíquias do Carminho" },
-      { name: "description", content: "Fale conosco para comprar peças, avaliar coleções ou propor parcerias." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/contato", "Contato — Relíquias do Carminho", "Fale conosco para comprar peças, avaliar coleções ou propor parcerias."),
   component: Contato,
 });
 

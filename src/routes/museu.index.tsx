@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -5,12 +6,8 @@ import { categorias as staticCategorias } from "@/lib/catalog";
 import { listarCategorias, listarTodosProdutos, resolveImagens } from "@/lib/produtos";
 
 export const Route = createFileRoute("/museu/")({
-  head: () => ({
-    meta: [
-      { title: "Museu Digital — Relíquias do Carminho" },
-      { name: "description", content: "Acervo categorizado: moedas, cédulas, videogames, calculadoras, vinis, rádios, máquinas, brinquedos e arte sustentável." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/museu", "Museu Digital — Relíquias do Carminho", "Acervo categorizado: moedas, cédulas, videogames, calculadoras, vinis, rádios, máquinas, brinquedos e arte sustentável."),
   component: MuseuIndex,
 });
 

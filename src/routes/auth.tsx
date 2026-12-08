@@ -1,21 +1,13 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteLayout } from "@/components/SiteLayout";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   component: AuthPage,
-  head: () => ({
-    meta: [
-      { title: "Entrar — Relíquias do Carminho" },
-      { name: "description", content: "Acesso exclusivo do administrador ao acervo Relíquias do Carminho." },
-      { property: "og:title", content: "Entrar — Relíquias do Carminho" },
-      { property: "og:description", content: "Acesso exclusivo do administrador ao acervo Relíquias do Carminho." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-});
+  head: () => pageHead("/auth", "Entrar — Relíquias do Carminho", "Acesso exclusivo do administrador ao acervo Relíquias do Carminho.", "website", true),});
 
 function AuthPage() {
   const navigate = useNavigate();

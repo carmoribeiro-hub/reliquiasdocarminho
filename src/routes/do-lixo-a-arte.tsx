@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -6,12 +7,8 @@ import { listarPorCategoria, resolveImagens, type ProdutoDB } from "@/lib/produt
 const SLUG = "do-lixo-a-arte";
 
 export const Route = createFileRoute("/do-lixo-a-arte")({
-  head: () => ({
-    meta: [
-      { title: "Do Lixo à Arte — Arte Sustentável | Relíquias do Carminho" },
-      { name: "description", content: "Objetos descartados transformados em arte. Esculturas exclusivas feitas com peças antigas, engrenagens e ferragens resgatadas." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/do-lixo-a-arte", "Do Lixo à Arte — Arte Sustentável | Relíquias do Carminho", "Objetos descartados transformados em arte. Esculturas exclusivas feitas com peças antigas, engrenagens e ferragens resgatadas."),
   component: DoLixoArte,
 });
 

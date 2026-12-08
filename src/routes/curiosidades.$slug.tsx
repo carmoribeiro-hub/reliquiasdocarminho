@@ -1,3 +1,5 @@
+import { pageHead } from "@/lib/seo";
+import { articleMetadata } from "@/lib/seo.functions";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -6,16 +8,15 @@ import { buscarCuriosidade } from "@/lib/curiosidades";
 import { resolveImagens, resolveVideoEmbed } from "@/lib/produtos";
 
 export const Route = createFileRoute("/curiosidades/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `Curiosidade — Relíquias do Carminho` },
-      { name: "description", content: `Publicação ${params.slug} do blog Relíquias do Carminho: história, memória e colecionismo.` },
-      { property: "og:title", content: "Curiosidade — Relíquias do Carminho" },
-      { property: "og:description", content: "História, memória e colecionismo no blog do Relíquias do Carminho." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  staticData: { sitemap: true },
+  loader: ({ params }) => articleMetadata({ data: params.slug }),
+  head: ({ params, loaderData }) => pageHead(
+    `/curiosidades/${encodeURIComponent(params.slug)}`,
+    `${loaderData?.titulo ?? "Publicação não encontrada"} — Relíquias do Carminho`,
+    loaderData?.resumo || loaderData?.conteudo?.slice(0, 160) || "História, memória e colecionismo no Relíquias do Carminho.",
+    "article",
+    !loaderData,
+  ),
   errorComponent: ({ error }) => (
     <SiteLayout>
       <div className="mx-auto max-w-2xl px-5 py-24 text-center">

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,8 +10,9 @@ import { AdminMensagens } from "@/components/AdminMensagens";
 import { gerarTextoIA } from "@/lib/ia.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   component: AdminPage,
-  head: () => ({ meta: [{ title: "Painel Administrativo — Relíquias do Carminho" }] }),
+  head: () => pageHead("/admin", "Painel Administrativo — Relíquias do Carminho", "Administração do acervo Relíquias do Carminho.", "website", true),
 });
 
 type Produto = {

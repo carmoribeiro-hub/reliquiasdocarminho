@@ -1,14 +1,11 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import hero from "@/assets/hero-reliquias.jpg";
 
 export const Route = createFileRoute("/sobre")({
-  head: () => ({
-    meta: [
-      { title: "Sobre o Carminho — Relíquias do Carminho" },
-      { name: "description", content: "A história por trás do projeto: paixão por objetos que carregam memórias e merecem continuar vivos." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/sobre", "Sobre o Carminho — Relíquias do Carminho", "A história por trás do projeto: paixão por objetos que carregam memórias e merecem continuar vivos."),
   component: Sobre,
 });
 

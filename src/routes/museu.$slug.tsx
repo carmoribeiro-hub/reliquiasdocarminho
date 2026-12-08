@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -7,14 +8,12 @@ import { listarPorCategoria, resolveCapas, type ProdutoDB } from "@/lib/produtos
 import { ProdutosFiltro } from "@/components/ProdutosFiltro";
 
 export const Route = createFileRoute("/museu/$slug")({
+  staticData: { sitemap: true },
   head: ({ params }) => {
     const cat = staticCategorias.find((c) => c.slug === params.slug);
-    return {
-      meta: [
-        { title: `${cat?.nome ?? params.slug} — Museu Digital | Relíquias do Carminho` },
-        { name: "description", content: cat?.descricao ?? "Categoria do acervo do Relíquias do Carminho." },
-      ],
-    };
+    return pageHead(`/museu/${encodeURIComponent(params.slug)}`,
+      `${cat?.nome ?? params.slug} — Museu Digital | Relíquias do Carminho`,
+      cat?.descricao ?? "Categoria do acervo do Relíquias do Carminho.");
   },
   errorComponent: ({ error }) => (
     <SiteLayout>

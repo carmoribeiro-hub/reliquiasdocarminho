@@ -1,3 +1,5 @@
+import { pageHead } from "@/lib/seo";
+import { productMetadata } from "@/lib/seo.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -7,12 +9,15 @@ import { buscarProduto, resolveGaleria, resolveVideoEmbed } from "@/lib/produtos
 import { Instagram, MessageCircle, ArrowLeft, ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/produto/$id")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `Peça — Relíquias do Carminho` },
-      { name: "description", content: "Peça do acervo do Relíquias do Carminho." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  loader: ({ params }) => productMetadata({ data: params.id }),
+  head: ({ params, loaderData }) => pageHead(
+    `/produto/${encodeURIComponent(params.id)}`,
+    `${loaderData?.titulo ?? "Peça não encontrada"} — Relíquias do Carminho`,
+    loaderData?.descricao || "Peça do acervo do Relíquias do Carminho.",
+    "product",
+    !loaderData,
+  ),
   errorComponent: ({ error }) => (
     <SiteLayout>
       <div className="mx-auto max-w-2xl px-5 py-24 text-center">

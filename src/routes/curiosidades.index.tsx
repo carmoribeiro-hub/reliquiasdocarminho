@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
@@ -5,17 +6,8 @@ import { listarCuriosidadesPublicas, type CuriosidadeDB } from "@/lib/curiosidad
 import { resolveImagens } from "@/lib/produtos";
 
 export const Route = createFileRoute("/curiosidades/")({
-  head: () => ({
-    meta: [
-      { title: "Curiosidades & Blog — Relíquias do Carminho" },
-      { name: "description", content: "Artigos sobre numismática, colecionismo, videogames retrô, história do Brasil, restauração e arte sustentável." },
-      { property: "og:title", content: "Curiosidades & Blog — Relíquias do Carminho" },
-      { property: "og:description", content: "A história por trás das peças: artigos, memórias e curiosidades do acervo." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  errorComponent: ({ error }) => (
+  staticData: { sitemap: true },
+  head: () => pageHead("/curiosidades", "Curiosidades & Blog — Relíquias do Carminho", "Artigos sobre numismática, colecionismo, videogames retrô, história do Brasil, restauração e arte sustentável."),  errorComponent: ({ error }) => (
     <SiteLayout>
       <div className="mx-auto max-w-2xl px-5 py-24 text-center">
         <h1 className="font-display text-3xl text-coffee">Algo deu errado</h1>
