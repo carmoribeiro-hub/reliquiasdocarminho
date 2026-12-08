@@ -20,10 +20,10 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3">
-<BrandSeal className="h-12 w-12 shrink-0" />
+          <BrandSeal className="h-12 w-12 shrink-0" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-display text-lg text-coffee">Relíquias do Carminho</span>
-            <span className="hidden text-[10px] uppercase tracking-[0.3em] text-muted-foreground sm:block">
+            <span className="text-[10px] uppercase tracking-normal text-muted-foreground">
               <span className="text-carmine">Relembrando o passado</span>
             </span>
           </span>

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Marca: slogan, selo circular com chaves cruzadas e detalhes vermelhos; publicação solicitada
 - [x] Home: destaques, artigos e categorias com dados reais e cartões clicáveis
 - [x] Contato: link do WhatsApp corrigido
 - [x] Contato: formulário grava mensagens (visíveis no painel)
