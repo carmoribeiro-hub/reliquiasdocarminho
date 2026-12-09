@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
 import { categorias as staticCategorias } from "@/lib/catalog";
 import { listarCategorias, listarTodosProdutos, resolveImagens } from "@/lib/produtos";
+import { REAL_PHOTO_CATEGORIES, categoryProductPhoto } from "@/lib/product-context";
 
 export const Route = createFileRoute("/museu/")({
   staticData: { sitemap: true },
@@ -33,6 +34,11 @@ function MuseuIndex() {
         if (map.get(p.categoria_slug)?.imagem) continue;
         const foto = p.imagem_url || (p.imagens ?? []).find(Boolean);
         if (foto) capaBruta[p.categoria_slug] = foto;
+      }
+      for (const slug of REAL_PHOTO_CATEGORIES) {
+        const produto = categoryProductPhoto(produtos, slug);
+        const foto = produto?.imagem_url || produto?.imagens.find(Boolean);
+        if (foto) capaBruta[slug] = foto;
       }
       Object.values(capaBruta).forEach((v) => brutos.push(v));
       const porBruto: Record<string, string> = {};

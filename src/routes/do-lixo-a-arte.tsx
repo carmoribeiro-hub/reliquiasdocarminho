@@ -113,6 +113,7 @@ function DoLixoArte() {
                       <Link
                         to="/produto/$id"
                         params={{ id: p.id }}
+                        search={{ origem: '/do-lixo-a-arte' }}
                         className="rounded-md bg-coffee px-4 py-2 text-xs uppercase tracking-widest text-parchment"
                       >
                         Ver na loja

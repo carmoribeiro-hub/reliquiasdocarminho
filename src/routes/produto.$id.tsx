@@ -7,9 +7,12 @@ import { useQuery } from "@tanstack/react-query";
 import { SiteLayout } from "@/components/SiteLayout";
 import { buscarProduto, resolveGaleria, resolveVideoEmbed } from "@/lib/produtos";
 import { Instagram, MessageCircle, ArrowLeft, ExternalLink } from "lucide-react";
+import { canPurchase, productReturnLink } from "@/lib/product-context";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/produto/$id")({
   staticData: { sitemap: true },
+  validateSearch: (search: Record<string, unknown>): { origem?: string } => typeof search['origem'] === 'string' ? { origem: search['origem'] } : {},
   loader: ({ params }) => productMetadata({ data: params.id }),
   head: ({ params, loaderData }) => pageHead(
     `/produto/${encodeURIComponent(params.id)}`,
@@ -39,6 +42,8 @@ export const Route = createFileRoute("/produto/$id")({
 
 function Produto() {
   const { id } = Route.useParams();
+  const { origem } = Route.useSearch();
+  const { label: returnLabel, ...returnLink } = productReturnLink(origem ?? '');
   const [open, setOpen] = useState(false);
   const [ativo, setAtivo] = useState(0);
 
@@ -74,7 +79,7 @@ function Produto() {
       <SiteLayout>
         <div className="mx-auto max-w-2xl px-5 py-24 text-center">
           <h1 className="font-display text-4xl text-coffee">Peça não encontrada</h1>
-          <Link to="/loja" className="mt-6 inline-block text-sm text-gold underline">Voltar à Loja</Link>
+          <Link {...returnLink} className="mt-6 inline-block text-sm text-gold underline">{returnLabel}</Link>
         </div>
       </SiteLayout>
     );
@@ -86,8 +91,8 @@ function Produto() {
   return (
     <SiteLayout>
       <div className="mx-auto max-w-6xl px-5 py-10 lg:px-8">
-        <Link to="/loja" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-coffee">
-          <ArrowLeft className="h-3 w-3" /> Voltar à loja
+        <Link {...returnLink} className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-coffee">
+          <ArrowLeft className="h-3 w-3" /> {returnLabel}
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
@@ -179,12 +184,12 @@ function Produto() {
                 ))}
             </dl>
 
-            <button
+            {canPurchase(peca) && <Button
               onClick={() => setOpen(true)}
-              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-coffee px-6 py-4 text-sm font-medium text-parchment hover:bg-coffee/90"
+              className="mt-8 inline-flex h-auto w-full items-center justify-center gap-2 rounded-full bg-coffee px-6 py-4 text-sm font-medium text-parchment hover:bg-coffee/90"
             >
               Quero Comprar
-            </button>
+            </Button>}
             {(peca.link_mercado_livre || peca.link_shopee) && (
               <div className="mt-4">
                 <p className="text-[10px] uppercase tracking-[0.3em] text-gold">Também à venda em</p>
@@ -219,7 +224,7 @@ function Produto() {
         </div>
       </div>
 
-      {open && <CompraModal peca={peca.titulo} produtoId={peca.id} onClose={() => setOpen(false)} />}
+      {open && canPurchase(peca) && <CompraModal peca={peca.titulo} produtoId={peca.id} onClose={() => setOpen(false)} />}
     </SiteLayout>
   );
 }

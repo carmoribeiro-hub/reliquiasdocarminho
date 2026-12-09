@@ -6,6 +6,7 @@ import { SiteLayout } from "@/components/SiteLayout";
 import hero from "@/assets/hero-reliquias.jpg";
 import { categorias as categoriasEstaticas } from "@/lib/catalog";
 import { listarCuriosidadesPublicas } from "@/lib/curiosidades";
+import { REAL_PHOTO_CATEGORIES, categoryProductPhoto } from "@/lib/product-context";
 import {
   listarCategorias,
   listarTodosProdutos,
@@ -29,6 +30,11 @@ const homeQueryOptions = queryOptions({
       if (!primeiroPorCategoria.has(produto.categoria_slug)) {
         primeiroPorCategoria.set(produto.categoria_slug, produto);
       }
+    }
+    for (const categoria of categoriasEstaticas) {
+      if (!REAL_PHOTO_CATEGORIES.has(categoria.slug)) continue;
+      const produto = categoryProductPhoto(produtos, categoria.slug);
+      if (produto) primeiroPorCategoria.set(categoria.slug, produto);
     }
     const produtosParaCapa = Array.from(
       new Map(
@@ -64,6 +70,7 @@ const homeQueryOptions = queryOptions({
       let imagem =
         (referencia ? imagensResolvidas[referencia] : undefined) ||
         (produto ? capasPecas[produto.id] : undefined);
+      if (REAL_PHOTO_CATEGORIES.has(categoria.slug) && produto && capasPecas[produto.id]) imagem = capasPecas[produto.id];
       if (!imagem && !imagensUsadas.has(categoria.imagem)) imagem = categoria.imagem;
       if (imagem) imagensUsadas.add(imagem);
       return {
@@ -184,7 +191,7 @@ function Index() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {destaques.map((p) => (
               <article key={p.id} className="group overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
-                <Link to="/produto/$id" params={{ id: p.id }} className="block">
+                <Link to="/produto/$id" params={{ id: p.id }} search={{ origem: '/' }} className="block">
                   <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted">
                     {capasPecas[p.id] ? (
                       <img src={capasPecas[p.id]} alt={p.titulo} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import type { ProdutoDB, CategoriaDB } from "@/lib/produtos";
 
 type Props = {
@@ -19,6 +19,7 @@ export function ProdutosFiltro({
   categoriaFixa,
   legendaCard,
 }: Props) {
+  const origin = useLocation({ select: location => location.pathname });
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState<string>(categoriaFixa ?? "");
   const [raridade, setRaridade] = useState("");
@@ -186,6 +187,7 @@ export function ProdutosFiltro({
                 key={p.id}
                 to="/produto/$id"
                 params={{ id: p.id }}
+                search={{ origem: origin }}
                 className="group overflow-hidden rounded-lg border border-border bg-card shadow-sm transition hover:border-gold hover:shadow-md"
               >
                 <div className="aspect-[4/3] overflow-hidden bg-muted p-2">

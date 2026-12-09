@@ -1,5 +1,7 @@
 # Roadmap
-- [ ] Correção 7: idioma, erros em português, títulos por item, selo no compartilhamento, canonical, robots e sitemap
+- [x] Prioridade: logomarcas oficiais originais no cabeçalho, rodapé e compartilhamento; selo gerado removido
+- [x] Correção 8: fotos reais em Objetos Domésticos, Brinquedos e Ferramentas; Cédulas e Restauradas mantidas sem peças cadastradas; retorno à origem e compra só de peças disponíveis
+- [x] Correção 7: idioma, erros em português, títulos por item, marca no compartilhamento, canonical, robots e sitemap
 - [x] Marca: slogan, selo circular com chaves cruzadas e detalhes vermelhos; publicação solicitada
 - [x] Home: destaques, artigos e categorias com dados reais e cartões clicáveis
 - [x] Contato: link do WhatsApp corrigido

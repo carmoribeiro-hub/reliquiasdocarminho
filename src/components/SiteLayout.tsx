@@ -1,4 +1,4 @@
-import { BrandSeal } from "@/components/BrandSeal";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Menu, X, Instagram, Mail } from "lucide-react";
@@ -20,7 +20,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3">
-          <BrandSeal className="h-12 w-12 shrink-0" />
+          <BrandLogo className="h-12 w-12 shrink-0 object-contain" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-display text-lg text-coffee">Relíquias do Carminho</span>
             <span className="text-[10px] uppercase tracking-normal text-muted-foreground">
@@ -80,7 +80,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4 lg:px-8">
         <div className="md:col-span-2">
           <div className="flex items-center gap-4">
-            <BrandSeal className="h-16 w-16 shrink-0" />
+            <BrandLogo surface="dark" className="h-16 w-16 shrink-0 object-contain" />
             <div>
               <h3 className="font-display text-2xl text-gold">Relíquias do Carminho</h3>
               <p className="text-xs uppercase tracking-[0.3em] text-parchment/70">Relembrando o passado</p>
